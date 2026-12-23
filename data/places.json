@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "description": "Suggestions locales de secours lorsque le géocodeur IGN est indisponible.",
+  "places": [
+    {
+      "name": "Bedous",
+      "subtitle": "Vallée d’Aspe (position approximative)",
+      "lon": -0.6002,
+      "lat": 42.999,
+      "kind": "ville"
+    },
+    {
+      "name": "Aydius",
+      "subtitle": "Vallée d’Aspe (position approximative)",
+      "lon": -0.542166,
+      "lat": 43.002459,
+      "kind": "ville"
+    },
+    {
+      "name": "Soum de Bergout",
+      "subtitle": "Sommet · Vallée d’Aspe (position approximative)",
+      "lon": -0.5711,
+      "lat": 42.9815,
+      "kind": "poi"
+    },
+    {
+      "name": "Laruns",
+      "subtitle": "Vallée d’Ossau (position approximative)",
+      "lon": -0.4244,
+      "lat": 42.9886,
+      "kind": "ville"
+    }
+  ]
+}

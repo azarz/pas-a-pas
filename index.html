@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18251f">
+  <title>Pas à Pas — Carnet de randonnée</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Pas à Pas, accueil">
+        <span class="brand-mark">↟</span>
+        <span><strong>PAS À PAS</strong><small>SIMULATEUR DE GRANDE RANDONNÉE</small></span>
+      </a>
+      <div class="top-meta">
+        <span class="live-dot"></span><span id="top-status">PRÊT POUR LE DÉPART</span>
+        <span class="top-divider"></span>
+        <span class="top-region">FRANCE · RÉSEAU IGN</span>
+      </div>
+      <button class="quiet-button" id="restart-top" type="button" title="Recommencer la partie">↻ <span>Recommencer</span></button>
+    </header>
+
+    <main>
+      <section id="setup-screen" class="setup-screen">
+        <div class="setup-hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> CARNET DE TERRAIN · TOUTE LA FRANCE</div>
+            <h1>La montagne<br><em>se mérite.</em></h1>
+            <p>Choisis un point de départ, une durée, peut-être un objectif. Le jeu cherche les chemins réels autour de toi, te propose des itinéraires, puis te laisse décider à chaque carrefour.</p>
+            <div class="hero-facts">
+              <div><strong>1–7</strong><small>jours</small></div>
+              <i></i>
+              <div><strong>BD TOPO</strong><small>chemins réels</small></div>
+              <i></i>
+              <div><strong>∞</strong><small>itinéraires</small></div>
+            </div>
+          </div>
+          <div class="hero-art" aria-label="Illustration stylisée des montagnes des Pyrénées">
+            <div class="sun-disc"></div><div class="mountain mountain-back"></div><div class="mountain mountain-mid"></div><div class="mountain mountain-front"></div>
+            <div class="trail-stroke"></div><div class="hero-stamp">VALLÉE<br>D’ASPE<br><small>BÉARN · VALLÉE D’ASPE</small></div>
+            <div class="hero-caption">PIC DE BERGON <span>≈ 2 100 M</span></div>
+          </div>
+        </div>
+
+        <div class="setup-card">
+          <div class="section-heading">
+            <div><span class="step-label">AVANT DE PARTIR</span><h2>Prépare ton itinéraire</h2></div>
+            <div class="prep-note">Les conditions changent.<br>Ton sac aussi.</div>
+          </div>
+          <div class="setup-grid" id="setup-grid">
+            <div class="setup-group setup-group-wide mode-group">
+              <label>Mode de jeu</label>
+              <div class="objective-modes">
+                <label class="network-checkbox"><input type="radio" name="play-mode" value="planned" checked> Randonnée planifiée · durée, itinéraires proposés, objectif</label>
+                <label class="network-checkbox"><input type="radio" name="play-mode" value="free"> Jeu libre · sans limite de temps, tu choisis ton chemin ; le réseau se charge au fil de la marche</label>
+              </div>
+            </div>
+            <div class="setup-group place-group">
+              <label for="start-input">Point de départ</label>
+              <input id="start-input" class="seed-input" type="text" autocomplete="off" value="" placeholder="Une commune, un village… (ex. Bedous)">
+              <div id="start-suggestions" class="place-list hidden" role="listbox"></div>
+              <p id="start-hint" class="field-hint">Commune ou lieu de France ; le départ est accroché au chemin le plus proche.</p>
+            </div>
+            <div class="setup-group duration-group planned-only">
+              <label for="days-select">Durée de la randonnée</label>
+              <div class="inline-fields">
+                <select id="days-select" class="field-select">
+                  <option value="1">1 jour</option><option value="2">2 jours</option><option value="3" selected>3 jours</option>
+                  <option value="4">4 jours</option><option value="5">5 jours</option><option value="6">6 jours</option><option value="7">7 jours</option>
+                </select>
+                <select id="pace-select" class="field-select" aria-label="Rythme de marche">
+                  <option value="easy">Rythme tranquille</option><option value="normal" selected>Rythme normal</option><option value="fast">Rythme soutenu</option>
+                </select>
+              </div>
+              <p class="field-hint">La durée fixe la distance visée, selon la saison, le rythme et le dénivelé.</p>
+            </div>
+            <div class="setup-group">
+              <label for="season-select">Saison de départ</label>
+              <select id="season-select" class="field-select">
+                <option value="spring">Printemps · journées douces</option>
+                <option value="summer" selected>Été · chaleur en altitude</option>
+                <option value="autumn">Automne · météo changeante</option>
+                <option value="winter">Hiver · froid et journées courtes</option>
+              </select>
+              <p class="field-hint">La saison influence la température, la pluie et les heures de lumière.</p>
+            </div>
+            <div class="setup-group planned-only">
+              <label for="shape-select">Forme de l’itinéraire</label>
+              <select id="shape-select" class="field-select">
+                <option value="loop" selected>Boucle · retour au point de départ</option>
+                <option value="oneway">Traversée · arrivée ailleurs</option>
+              </select>
+              <p class="field-hint">Plusieurs propositions te sont présentées : tu choisis celle qui te plaît.</p>
+            </div>
+            <div class="setup-group setup-group-wide planned-only">
+              <label>Objectif</label>
+              <div class="objective-modes">
+                <label class="network-checkbox"><input type="radio" name="objective-mode" value="free" checked> Laisse-moi surprendre · le jeu cherche un beau secteur</label>
+                <label class="network-checkbox"><input type="radio" name="objective-mode" value="place"> Un lieu précis · ville, sommet, refuge, lac…</label>
+              </div>
+              <div id="goal-field" class="place-group hidden">
+                <input id="goal-input" class="seed-input" type="text" autocomplete="off" placeholder="Ex. Laruns, Pic d’Anie, Lac d’Ayous…">
+                <div id="goal-suggestions" class="place-list hidden" role="listbox"></div>
+                <p id="goal-hint" class="field-hint">L’objectif doit être joignable à pied depuis le départ par les chemins du réseau.</p>
+              </div>
+            </div>
+            <div class="setup-group setup-group-wide">
+              <label>Choisis ton sac</label>
+              <div class="pack-options" id="pack-options">
+                <button class="pack-option" data-pack="light" type="button">
+                  <span class="pack-icon">♧</span><span class="pack-name">Minimaliste</span><strong>8,4 kg</strong><small>Peu de marge, marche légère</small>
+                </button>
+                <button class="pack-option selected" data-pack="balanced" type="button">
+                  <span class="pack-icon">▤</span><span class="pack-name">Polyvalent</span><strong>11,8 kg</strong><small>Un bon compromis pour 3 jours</small>
+                </button>
+                <button class="pack-option" data-pack="comfort" type="button">
+                  <span class="pack-icon">▥</span><span class="pack-name">Confort</span><strong>15,6 kg</strong><small>Plus de confort, plus d’effort</small>
+                </button>
+              </div>
+            </div>
+            <div class="setup-group setup-group-wide seed-group">
+              <label for="scenario-seed">Graine du scénario <span>(facultatif)</span></label>
+              <input id="scenario-seed" class="seed-input" type="text" maxlength="24" autocomplete="off" placeholder="Aléatoire à chaque départ">
+              <p class="field-hint">Laisse vide pour une randonnée différente. Saisis une graine pour reproduire exactement les mêmes aléas et tirages.</p>
+            </div>
+            <div class="setup-group setup-group-wide network-setup">
+              <label id="network-setup-label">Itinéraires · réseau pédestre BD TOPO V3</label>
+              <div class="network-setup-actions">
+                <button id="prepare-routes" class="secondary-button" type="button">Rechercher des itinéraires</button>
+                <label class="network-checkbox"><input id="use-elevation" type="checkbox" checked> Calculer le dénivelé (API altimétrie IGN, un peu plus long)</label>
+              </div>
+              <p id="network-setup-status" class="network-setup-status" role="status">Renseigne un départ et une durée, puis lance la recherche. Une connexion Internet est nécessaire.</p>
+              <pre id="network-diagnostic" class="network-diagnostic hidden"></pre>
+              <div id="route-proposals" class="route-proposals"></div>
+            </div>
+          </div>
+          <div class="setup-footer">
+            <div class="setup-disclaimer">⚑ <span>Simulation fictive à vocation ludique. Ne remplace pas une carte, une météo ni une préparation de randonnée réelle. <button id="start-demo" class="text-link" type="button">Démo hors-ligne : boucle du Bergon</button></span></div>
+            <button id="start-game" class="primary-button" type="button" disabled>Partir avec cet itinéraire <span>→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="game-screen" class="game-screen hidden">
+        <div class="game-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> CARNET DE TERRAIN</div>
+            <h1 id="game-title">Sur les chemins</h1>
+            <p id="game-subtitle"></p>
+          </div>
+          <div class="day-clock">
+            <div class="day-chip" id="day-chip">JOUR 01 / 03</div>
+            <div class="injury-chip hidden" id="injury-chip" role="status"></div>
+            <div class="clock-face"><span id="clock-time">07:00</span><small id="clock-weather">☀ Éclaircies</small><small id="run-seed" class="seed-label">SCÉNARIO</small></div>
+          </div>
+        </div>
+
+        <div class="game-layout">
+          <aside class="left-column">
+            <section class="panel route-panel">
+              <div class="panel-title"><div><span class="panel-kicker">TA PROGRESSION</span><h3>Carte du parcours</h3></div><button id="toggle-ign" class="small-link" type="button">Fond IGN ↗</button></div>
+              <div class="map-wrap" id="map-wrap">
+                <div class="map-texture"></div>
+                <div id="maplibre-map" class="maplibre-map" role="application" aria-label="Carte interactive du réseau pédestre IGN"></div>
+                <svg id="route-map" viewBox="0 0 360 420" role="img" aria-label="Carte du réseau pédestre et de la progression">
+                  <defs>
+                    <pattern id="contours" width="70" height="70" patternUnits="userSpaceOnUse"><path d="M-10 45 C8 20 34 22 45 38 S80 60 88 30" fill="none" stroke="#b6c4ac" stroke-width="1" opacity=".55"/><path d="M-5 60 C20 38 38 42 54 54 S78 72 88 50" fill="none" stroke="#b6c4ac" stroke-width=".8" opacity=".4"/></pattern>
+                  <filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
+                </defs>
+                <rect width="360" height="420" fill="#e9eee2"/>
+                <rect width="360" height="420" fill="url(#contours)"/>
+                <path d="M-20 305 C55 260 65 298 110 275 S182 250 210 284 S290 320 380 265" fill="none" stroke="#a9c5c6" stroke-width="22" opacity=".55"/>
+                <path d="M-20 305 C55 260 65 298 110 275 S182 250 210 284 S290 320 380 265" fill="none" stroke="#f7f8ef" stroke-width="1.5" stroke-dasharray="3 5"/>
+                <path d="M15 90 Q75 120 104 86 T200 74 T345 100" fill="none" stroke="#cad4bb" stroke-width="16" opacity=".55"/>
+                <path d="M15 90 Q75 120 104 86 T200 74 T345 100" fill="none" stroke="#f7f8ef" stroke-width="1" stroke-dasharray="4 5"/>
+                <g id="map-route-layer"></g><g id="map-markers"></g>
+                <g class="map-compass"><path d="M326 28 L333 48 L326 44 L319 48 Z" fill="#38483d"/><text x="326" y="18" text-anchor="middle">N</text></g>
+              </svg>
+              <div class="map-controls" id="map-controls" role="group" aria-label="Contrôles de la carte">
+                <button type="button" data-map="in" aria-label="Zoom avant" title="Zoom avant (molette, double-clic ou +)">+</button>
+                <button type="button" data-map="out" aria-label="Zoom arrière" title="Zoom arrière (molette ou −)">−</button>
+                <button type="button" data-map="here" aria-label="Cadrer ma position et les options" title="Cadrer ma position et les options">◎</button>
+                <button type="button" data-map="all" aria-label="Voir tout l’itinéraire" title="Voir tout l’itinéraire (0)">⤢</button>
+              </div>
+
+              <div class="map-legend"><span><i class="legend-line"></i> Itinéraire prévu</span><span><i class="legend-dot"></i> Position</span></div>
+              <div class="map-elevation"><span>ALTITUDE</span><strong id="map-altitude">410 m</strong><span class="map-separator">·</span><span id="map-distance">0,0 / 29,6 km</span><span class="map-separator">·</span><span id="map-terrain">—</span></div>
+              <div id="ign-status" class="ign-status hidden"></div>
+            </section>
+
+            <section class="panel profile-panel">
+              <div class="panel-title"><div><span class="panel-kicker">RELIEF DU JOUR</span><h3>Profil altimétrique</h3></div><span class="profile-day" id="profile-day">JOUR 1</span></div>
+              <svg id="elevation-profile" viewBox="0 0 330 118" role="img" aria-label="Profil altimétrique schématique"></svg>
+              <div class="profile-meta"><span id="profile-up">↗ +810 m</span><span id="profile-down">↘ −0 m</span><span id="profile-length">6,0 km</span></div>
+              <div class="gpx-row"><label class="gpx-button" for="gpx-file">＋ Importer un GPX</label><input id="gpx-file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"><span>Profil réel via IGN</span></div>
+              <div id="gpx-result" class="gpx-result"></div>
+            </section>
+          </aside>
+
+          <section class="center-column">
+            <section class="panel situation-panel">
+              <div class="situation-top"><span class="panel-kicker" id="decision-kicker">DÉCISION DE DÉPART</span><span class="event-tag" id="event-tag">NOUVELLE ÉTAPE</span></div>
+              <div class="location-line"><span class="location-pin">⌖</span><span id="location-name">Bedous · 410 m</span></div>
+              <h2 id="event-title">Le sentier quitte le village</h2>
+              <p id="event-description" class="event-description">Le sac est prêt, les premières pentes se dessinent au-dessus de la vallée. Le balisage propose deux possibilités pour rejoindre les hauteurs.</p>
+              <div class="event-context" id="event-context"><span>☀</span> L’air est frais, la lumière encore douce. C’est le bon moment pour prendre son rythme.</div>
+              <div class="choices-heading"><span>QUE FAIS-TU ?</span><small id="choice-hint">Choisis une action pour continuer</small></div>
+              <div id="choices" class="choices-list"></div>
+              <div id="decision-feedback" class="decision-feedback hidden" aria-live="polite"></div>
+            </section>
+            <section class="panel field-log-panel">
+              <div class="panel-title"><div><span class="panel-kicker">MÉMOIRE DE LA MARCHE</span><h3>Journal de bord</h3></div><span class="log-count" id="log-count">01 ENTRÉE</span></div>
+              <div id="journal-list" class="journal-list"></div>
+            </section>
+          </section>
+
+          <aside class="right-column">
+            <section class="panel vital-panel">
+              <div class="panel-title"><div><span class="panel-kicker">ÉTAT DU RANDONNEUR</span><h3>Jauges vitales</h3></div><span class="vitals-status" id="vitals-status">STABLE</span></div>
+              <div class="gauge-section">
+                <div class="gauge-section-title"><span>ENDURANCE</span><small>Réserves d’effort</small></div>
+                <div class="gauge-row"><div class="gauge-label"><span>Globale</span><strong id="v-global-value">92 / 100</strong></div><div class="gauge-track"><i id="g-global" class="gauge-fill global-fill" style="width:92%"></i></div></div>
+                <div class="gauge-row"><div class="gauge-label"><span>Moyen terme</span><strong id="v-medium-value">48 / 60</strong></div><div class="gauge-track"><i id="g-medium" class="gauge-fill medium-fill" style="width:80%"></i></div></div>
+                <div class="gauge-row"><div class="gauge-label"><span>Court terme</span><strong id="v-short-value">30 / 35</strong></div><div class="gauge-track"><i id="g-short" class="gauge-fill short-fill" style="width:86%"></i></div></div>
+              </div>
+              <div class="gauge-section">
+                <div class="gauge-section-title"><span>MÉTABOLISME</span><small>Réserves et charge</small></div>
+                <div class="gauge-row"><div class="gauge-label"><span>Satiété</span><strong id="v-satiety-value">72 %</strong></div><div class="gauge-track"><i id="g-satiety" class="gauge-fill satiety-fill" style="width:72%"></i></div></div>
+                <div class="gauge-row"><div class="gauge-label"><span>Hydratation</span><strong id="v-hydration-value">76 %</strong></div><div class="gauge-track"><i id="g-hydration" class="gauge-fill hydration-fill" style="width:76%"></i></div></div>
+                <div class="gauge-row"><div class="gauge-label"><span>Fatigue mentale</span><strong id="v-mental-value">18 %</strong></div><div class="gauge-track"><i id="g-mental" class="gauge-fill mental-fill" style="width:18%"></i></div></div>
+              </div>
+              <div class="gauge-section gauge-section-compact">
+                <div class="gauge-section-title"><span>BESOINS NATURELS</span><small>Pression ressentie</small></div>
+                <div class="mini-gauges"><div><span>Urine</span><strong id="v-urine-value">20 %</strong><div class="gauge-track"><i id="g-urine" class="gauge-fill needs-fill" style="width:20%"></i></div></div><div><span>Selles</span><strong id="v-stool-value">12 %</strong><div class="gauge-track"><i id="g-stool" class="gauge-fill needs-fill" style="width:12%"></i></div></div></div>
+              </div>
+              <div class="gauge-section gauge-section-compact">
+                <div class="gauge-section-title"><span>TEMPÉRATURE</span><small>Confort thermique</small></div>
+                <div class="mini-gauges"><div><span>☀ Surchauffe</span><strong id="v-heat-value">8 %</strong><div class="gauge-track"><i id="g-heat" class="gauge-fill heat-fill" style="width:8%"></i></div></div><div><span>❄ Froid</span><strong id="v-cold-value">4 %</strong><div class="gauge-track"><i id="g-cold" class="gauge-fill cold-fill" style="width:4%"></i></div></div></div>
+              </div>
+              <div class="critical-note" id="critical-note">Tout va bien. Garde un œil sur tes réserves.</div>
+            </section>
+
+            <section class="panel pack-panel">
+              <div class="panel-title"><div><span class="panel-kicker">CHARGE EMBARQUÉE</span><h3>Ton sac</h3></div><button id="open-inventory" class="small-link" type="button">Détails ↗</button></div>
+              <div class="pack-summary"><span class="pack-glyph">▤</span><div><strong id="pack-weight">11,8 kg</strong><small id="pack-capacity">Sac 48 L · 32 L occupés</small></div><span class="pack-percent" id="pack-percent">67 %</span></div>
+              <div class="gauge-track pack-track"><i id="pack-fill" class="gauge-fill pack-fill" style="width:67%"></i></div>
+              <div class="quick-items" id="quick-items"></div>
+            </section>
+          </aside>
+        </div>
+
+        <div class="bottom-dock">
+          <div class="dock-location"><span class="dock-icon">⌖</span><div><small>POSITION ACTUELLE</small><strong id="dock-place">Bedous</strong></div></div>
+          <div class="dock-progress"><div class="progress-caption"><span>PROGRESSION DE L’ITINÉRAIRE</span><strong id="progress-value">0 %</strong></div><div class="progress-track"><i id="progress-fill" style="width:0%"></i></div></div>
+          <div class="dock-actions"><button id="inventory-dock" type="button">▤ <span>Inventaire</span></button><button id="journal-dock" type="button">≡ <span>Journal</span></button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="inventory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="inventory-title">
+    <div class="modal-backdrop" data-close="inventory"></div>
+    <section class="modal-card inventory-card">
+      <div class="modal-heading"><div><span class="panel-kicker">CHARGE EMBARQUÉE</span><h2 id="inventory-title">Inventaire détaillé</h2><p>Le poids fatigue, le volume encombre, et l’emplacement conditionne l’accès.</p></div><button class="close-button" data-close="inventory" type="button" aria-label="Fermer">×</button></div>
+      <div class="inventory-totals"><div><small>POIDS TOTAL</small><strong id="inventory-weight">11,8 kg</strong></div><div><small>VOLUME OCCUPÉ</small><strong id="inventory-volume">32 / 48 L</strong></div><div><small>OBJETS</small><strong id="inventory-count">12</strong></div></div>
+      <div class="inventory-tools"><label for="item-select">Déplacer un objet</label><select id="item-select" class="field-select"></select><label for="slot-select">Nouvelle poche</label><select id="slot-select" class="field-select"><option value="quick">Poche vêtement · accès immédiat</option><option value="side">Poche latérale · rapide</option><option value="top">Haut du sac · facile</option><option value="main">Compartiment principal · lent</option></select><button id="move-item" class="secondary-button" type="button">Ranger</button></div>
+      <div id="inventory-list" class="inventory-list"></div>
+      <div class="inventory-footnote">Les objets rangés dans les poches de vêtements sont accessibles sans déposer le sac. Le compartiment principal demande un arrêt.</div>
+    </section>
+  </div>
+
+  <div id="gameover-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <div class="modal-backdrop"></div><section class="modal-card outcome-card"><div class="outcome-symbol" id="outcome-symbol">!</div><span class="panel-kicker">FIN DE L’EXPÉDITION</span><h2 id="gameover-title">La montagne a eu le dernier mot.</h2><p id="gameover-text">Tes réserves sont épuisées.</p><button id="try-again" class="primary-button" type="button">Recommencer <span>→</span></button></section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script defer src="/dist/game.bundle.js"></script>
+</body>
+</html>

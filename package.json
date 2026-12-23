@@ -1,0 +1,29 @@
+{
+  "name": "pas-a-pas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulateur de randonnée Pas à Pas — modules ES, Webpack et MapLibre via npm.",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "webpack serve --config webpack.config.cjs --mode development",
+    "start": "npm run dev",
+    "build": "webpack --config webpack.config.cjs --mode production",
+    "build:watch": "webpack --config webpack.config.cjs --mode development --watch",
+    "test": "npm run build && npm run test:core",
+    "test:core": "node tests/network.test.cjs && node tests/events.test.cjs && node tests/content-data.cjs && node tests/modules.test.cjs && node tests/loops.cjs",
+    "test:dom": "npm run build && node tests/integration.cjs && node tests/context-events.cjs && node tests/dense-network.cjs && node tests/mishaps.cjs && node tests/free-play.cjs && node tests/plan-following.cjs && node tests/walk-choices.cjs"
+  },
+  "devDependencies": {
+    "css-loader": "^7.1.2",
+    "jsdom": "^26.1.0",
+    "style-loader": "^4.0.0",
+    "webpack": "^5.101.0",
+    "webpack-cli": "^7.0.0",
+    "webpack-dev-server": "^5.2.2"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.23.1"
+  }
+}

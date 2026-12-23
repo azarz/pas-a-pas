@@ -1,0 +1,4428 @@
+{
+  "schemaVersion": 1,
+  "description": "Catalogue des événements du jeu Pas à Pas.",
+  "events": [
+    {
+      "id": "rain",
+      "contexts": [
+        "mountain",
+        "city",
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        "$weather.rain",
+        3,
+        0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "kind": "mountain"
+            }
+          ],
+          "event": {
+            "tag": "MÉTÉO · PLUIE",
+            "title": "Une averse arrive sur le versant",
+            "description": "Le ciel se charge et les gouttes atteignent le sentier. Le terrain peut devenir glissant et le froid s’installer si tu restes immobile.",
+            "choices": [
+              {
+                "label": "Enfiler la veste imperméable",
+                "detail": "S’arrêter brièvement pour protéger le haut du corps.",
+                "meta": "équipement · 5 min",
+                "action": "wear_rain",
+                "minutes": 5,
+                "effort": 0
+              },
+              {
+                "label": "Poursuivre sans s’arrêter",
+                "detail": "Gagner du temps, au risque de se refroidir.",
+                "meta": "marche · 45 min",
+                "action": "rain_walk",
+                "minutes": 45,
+                "effort": 18
+              },
+              {
+                "label": "Se mettre à l’abri sous un surplomb ou les arbres",
+                "detail": "Attendre que l’averse faiblisse.",
+                "meta": "abri · 20 min",
+                "action": "shelter",
+                "minutes": 20,
+                "effort": 0
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "kind": "city"
+            }
+          ],
+          "event": {
+            "tag": "MÉTÉO · PLUIE",
+            "title": "La pluie s’installe sur la ville",
+            "description": "Les trottoirs luisent et les voitures projettent de l’eau. Porches, arcades et cafés offrent des abris tout proches.",
+            "choices": [
+              {
+                "label": "Enfiler la veste imperméable",
+                "detail": "S’arrêter brièvement pour protéger le haut du corps.",
+                "meta": "équipement · 5 min",
+                "action": "wear_rain",
+                "minutes": 5,
+                "effort": 0
+              },
+              {
+                "label": "Poursuivre sans s’arrêter",
+                "detail": "Gagner du temps, au risque de se refroidir.",
+                "meta": "marche · 45 min",
+                "action": "rain_walk",
+                "minutes": 45,
+                "effort": 18
+              },
+              {
+                "label": "Entrer dans un café ou sous un porche",
+                "detail": "Attendre que l’averse faiblisse.",
+                "meta": "abri · 20 min",
+                "action": "shelter",
+                "minutes": 20,
+                "effort": 0
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "kind": "plain"
+            }
+          ],
+          "event": {
+            "tag": "MÉTÉO · PLUIE",
+            "title": "La pluie tombe sur les champs",
+            "description": "Il n’y a presque aucun relief pour t’abriter : l’eau ruisselle sur les chemins et le vent la rabat sur toi.",
+            "choices": [
+              {
+                "label": "Enfiler la veste imperméable",
+                "detail": "S’arrêter brièvement pour protéger le haut du corps.",
+                "meta": "équipement · 5 min",
+                "action": "wear_rain",
+                "minutes": 5,
+                "effort": 0
+              },
+              {
+                "label": "Poursuivre sans s’arrêter",
+                "detail": "Gagner du temps, au risque de se refroidir.",
+                "meta": "marche · 45 min",
+                "action": "rain_walk",
+                "minutes": 45,
+                "effort": 18
+              },
+              {
+                "label": "Se réfugier sous un abri agricole ou le long d’une haie",
+                "detail": "Attendre que l’averse faiblisse.",
+                "meta": "abri · 20 min",
+                "action": "shelter",
+                "minutes": 20,
+                "effort": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "heat",
+      "contexts": [
+        "mountain",
+        "city",
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "eq",
+            "$season",
+            "summer"
+          ],
+          [
+            "or",
+            [
+              "gt",
+              "$g.heat",
+              22
+            ],
+            [
+              "and",
+              [
+                "gte",
+                "$hour",
+                11
+              ],
+              [
+                "lte",
+                "$hour",
+                16
+              ]
+            ]
+          ]
+        ],
+        [
+          "if",
+          [
+            "and",
+            [
+              "gte",
+              "$hour",
+              11
+            ],
+            [
+              "lte",
+              "$hour",
+              16
+            ]
+          ],
+          1.8,
+          1.1
+        ],
+        [
+          "if",
+          [
+            "gte",
+            "$weather.heat",
+            4
+          ],
+          1.2,
+          0
+        ]
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "kind": "mountain"
+            }
+          ],
+          "event": {
+            "tag": "MÉTÉO · CHALEUR",
+            "title": "Le soleil devient écrasant",
+            "description": "La pente et le rayonnement font monter la température corporelle. L’eau se perd plus vite et l’effort devient plus coûteux.",
+            "context": "Privilégie l’ombre et l’eau avant que la surchauffe ne s’installe.",
+            "choices": [
+              {
+                "label": "Faire une pause à l’ombre et boire",
+                "detail": "Récupérer au frais et refaire une partie de l’hydratation.",
+                "meta": "pause · 15 min",
+                "action": "shade_drink",
+                "minutes": 15,
+                "effort": 0
+              },
+              {
+                "label": "Ralentir fortement",
+                "detail": "Réduire l’effort, mais rallonger le temps d’exposition.",
+                "meta": "marche · 60 min",
+                "action": "slow_walk",
+                "minutes": 60,
+                "effort": 12,
+                "risk": 0.02,
+                "dangerous": true
+              },
+              {
+                "label": "Continuer au soleil",
+                "detail": "Garder l’allure malgré la chaleur.",
+                "meta": "marche · 45 min",
+                "action": "hot_walk",
+                "minutes": 45,
+                "effort": 28,
+                "risk": 0.08,
+                "dangerous": true
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "kind": "city"
+            }
+          ],
+          "event": {
+            "tag": "MÉTÉO · CHALEUR",
+            "title": "L’asphalte renvoie la chaleur",
+            "description": "Entre les façades et le bitume, l’air stagne. La température ressentie grimpe vite et l’eau part plus vite que prévu.",
+            "context": "Privilégie l’ombre et l’eau avant que la surchauffe ne s’installe.",
+            "choices": [
+              {
+                "label": "Trouver une arcade ombragée et boire",
+                "detail": "Récupérer au frais et refaire une partie de l’hydratation.",
+                "meta": "pause · 15 min",
+                "action": "shade_drink",
+                "minutes": 15,
+                "effort": 0
+              },
+              {
+                "label": "Entrer dans un commerce climatisé",
+                "detail": "Quelques minutes au frais, et de quoi boire sur place.",
+                "meta": "pause · 15 min",
+                "action": "event_effect",
+                "minutes": 15,
+                "effort": 0,
+                "fx": {
+                  "sip": 300,
+                  "add": {
+                    "heat": -16,
+                    "medium": 5,
+                    "mental": -3
+                  }
+                },
+                "feedback": "La fraîcheur de l’intérieur fait retomber la température du corps.",
+                "journal": "Pause au frais dans un commerce."
+              },
+              {
+                "label": "Continuer au soleil",
+                "detail": "Garder l’allure malgré la chaleur.",
+                "meta": "marche · 45 min",
+                "action": "hot_walk",
+                "minutes": 45,
+                "effort": 28,
+                "risk": 0.08,
+                "dangerous": true
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "kind": "plain"
+            }
+          ],
+          "event": {
+            "tag": "MÉTÉO · CHALEUR",
+            "title": "Aucun ombrage à l’horizon",
+            "description": "Les champs s’étendent à perte de vue et le soleil frappe sans répit. Le moindre arbre devient précieux.",
+            "context": "Privilégie l’ombre et l’eau avant que la surchauffe ne s’installe.",
+            "choices": [
+              {
+                "label": "Rejoindre l’arbre ou la haie la plus proche et boire",
+                "detail": "Récupérer au frais et refaire une partie de l’hydratation.",
+                "meta": "pause · 15 min",
+                "action": "shade_drink",
+                "minutes": 15,
+                "effort": 0
+              },
+              {
+                "label": "Ralentir fortement",
+                "detail": "Réduire l’effort, mais rallonger le temps d’exposition.",
+                "meta": "marche · 60 min",
+                "action": "slow_walk",
+                "minutes": 60,
+                "effort": 12,
+                "risk": 0.02,
+                "dangerous": true
+              },
+              {
+                "label": "Continuer au soleil",
+                "detail": "Garder l’allure malgré la chaleur.",
+                "meta": "marche · 45 min",
+                "action": "hot_walk",
+                "minutes": 45,
+                "effort": 28,
+                "risk": 0.08,
+                "dangerous": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fatigue",
+      "contexts": [
+        "mountain",
+        "city",
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "or",
+          [
+            "lt",
+            "$g.global",
+            48
+          ],
+          [
+            "lt",
+            "$g.medium",
+            20
+          ]
+        ],
+        2.5,
+        0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "kind": "mountain"
+            }
+          ],
+          "event": {
+            "tag": "ÉTAT PHYSIQUE · FATIGUE",
+            "title": "Les jambes commencent à manquer de répondant",
+            "description": "La montée répétée se fait sentir. Les pas sont moins réguliers et les petites erreurs d’appui coûtent plus cher.",
+            "choices": [
+              {
+                "label": "Faire une vraie pause assise",
+                "detail": "Récupérer l’endurance à moyen terme et réduire la tension mentale.",
+                "meta": "pause · 20 min",
+                "action": "rest",
+                "minutes": 20,
+                "effort": 0
+              },
+              {
+                "label": "Manger avant de poursuivre",
+                "detail": "Consommer une ration si les réserves le permettent.",
+                "meta": "encas · 5 min",
+                "action": "eat",
+                "minutes": 5,
+                "effort": 0
+              },
+              {
+                "label": "Continuer à petite allure",
+                "detail": "Ne pas s’arrêter, mais réduire nettement l’intensité.",
+                "meta": "marche · 45 min",
+                "action": "slow_walk",
+                "minutes": 45,
+                "effort": 10
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "kind": "city"
+            }
+          ],
+          "event": {
+            "tag": "ÉTAT PHYSIQUE · FATIGUE",
+            "title": "Le bitume use les jambes",
+            "description": "Les trottoirs durs et les arrêts aux feux fatiguent plus qu’il n’y paraît. Les pas se font traînants.",
+            "choices": [
+              {
+                "label": "S’asseoir sur un banc ou une terrasse",
+                "detail": "Récupérer l’endurance à moyen terme et réduire la tension mentale.",
+                "meta": "pause · 20 min",
+                "action": "rest",
+                "minutes": 20,
+                "effort": 0
+              },
+              {
+                "label": "Manger avant de poursuivre",
+                "detail": "Consommer une ration si les réserves le permettent.",
+                "meta": "encas · 5 min",
+                "action": "eat",
+                "minutes": 5,
+                "effort": 0
+              },
+              {
+                "label": "Continuer à petite allure",
+                "detail": "Ne pas s’arrêter, mais réduire nettement l’intensité.",
+                "meta": "marche · 45 min",
+                "action": "slow_walk",
+                "minutes": 45,
+                "effort": 10
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "kind": "plain"
+            }
+          ],
+          "event": {
+            "tag": "ÉTAT PHYSIQUE · FATIGUE",
+            "title": "La ligne droite pèse sur les jambes",
+            "description": "Sans relief pour changer de rythme, la marche devient mécanique et les muscles se fatiguent sans prévenir.",
+            "choices": [
+              {
+                "label": "S’asseoir au bord du chemin",
+                "detail": "Récupérer l’endurance à moyen terme et réduire la tension mentale.",
+                "meta": "pause · 20 min",
+                "action": "rest",
+                "minutes": 20,
+                "effort": 0
+              },
+              {
+                "label": "Manger avant de poursuivre",
+                "detail": "Consommer une ration si les réserves le permettent.",
+                "meta": "encas · 5 min",
+                "action": "eat",
+                "minutes": 5,
+                "effort": 0
+              },
+              {
+                "label": "Continuer à petite allure",
+                "detail": "Ne pas s’arrêter, mais réduire nettement l’intensité.",
+                "meta": "marche · 45 min",
+                "action": "slow_walk",
+                "minutes": 45,
+                "effort": 10
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gear",
+      "contexts": [
+        "mountain",
+        "city",
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "or",
+          [
+            "gt",
+            "$packWeight",
+            12
+          ],
+          [
+            "gt",
+            "$g.mental",
+            45
+          ]
+        ],
+        1.4,
+        0.75
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "MATÉRIEL · SAC",
+            "title": "Une sangle commence à frotter",
+            "description": "Le poids du sac se fait sentir sur une épaule. Un réglage rapide pourrait éviter une gêne qui s’aggrave au fil des heures.",
+            "choices": [
+              {
+                "label": "Ajuster les sangles et répartir la charge",
+                "detail": "Contrôler le serrage et rapprocher les objets lourds du dos.",
+                "meta": "réglage · 8 min",
+                "action": "check_gear",
+                "minutes": 8,
+                "effort": 0
+              },
+              {
+                "label": "S’asseoir et soulager les épaules",
+                "detail": "Faire une pause complète avant de repartir.",
+                "meta": "pause · 15 min",
+                "action": "rest",
+                "minutes": 15,
+                "effort": 0
+              },
+              {
+                "label": "Continuer sans modifier le sac",
+                "detail": "Ne pas perdre de temps, mais conserver l’inconfort.",
+                "meta": "marche · 35 min",
+                "action": "pass_hikers",
+                "minutes": 35,
+                "effort": 15
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "blister",
+      "contexts": [
+        "mountain",
+        "city",
+        "plain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "gt",
+          "$km",
+          6
+        ],
+        1.1,
+        0.25
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "kind": "mountain"
+            },
+            {
+              "kind": "plain"
+            }
+          ],
+          "event": {
+            "tag": "CORPS · PIEDS",
+            "title": "Une ampoule se forme",
+            "description": "Un point chaud sous le pied se transforme en ampoule. Mieux vaut s’en occuper avant qu’elle n’empire sur les kilomètres à venir.",
+            "choices": [
+              {
+                "label": "Arrêter et soigner le pied",
+                "detail": "Retirer la chaussure, protéger la zone, repartir plus confortable.",
+                "meta": "soin · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -2,
+                    "global": 1,
+                    "short": 2
+                  }
+                },
+                "feedback": "Le pansement tient et la douleur retombe.",
+                "journal": "Soin d’une ampoule."
+              },
+              {
+                "label": "Changer de chaussettes et aérer le pied",
+                "detail": "Un geste simple pour limiter les frottements.",
+                "meta": "soin · 12 min",
+                "action": "event_effect",
+                "minutes": 12,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -3,
+                    "global": 1
+                  }
+                },
+                "feedback": "Des chaussettes sèches soulagent nettement le pied.",
+                "journal": "Chaussettes changées, pied aéré."
+              },
+              {
+                "label": "Serrer les dents et continuer",
+                "detail": "Ne pas perdre de temps, au prix d’une gêne qui grandit.",
+                "meta": "marche · 45 min",
+                "action": "event_effect",
+                "minutes": 45,
+                "effort": 15,
+                "fx": {
+                  "add": {
+                    "mental": 5,
+                    "short": -4
+                  }
+                },
+                "feedback": "Chaque pas rappelle l’ampoule. L’humeur s’en ressent.",
+                "journal": "Marche avec une ampoule.",
+                "walk": 0.9
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "kind": "city"
+            }
+          ],
+          "event": {
+            "tag": "CORPS · PIEDS",
+            "title": "Une ampoule se forme",
+            "description": "Un point chaud sous le pied se transforme en ampoule. Mieux vaut s’en occuper avant qu’elle n’empire sur les kilomètres à venir.",
+            "choices": [
+              {
+                "label": "Arrêter et soigner le pied",
+                "detail": "Retirer la chaussure, protéger la zone, repartir plus confortable.",
+                "meta": "soin · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -2,
+                    "global": 1,
+                    "short": 2
+                  }
+                },
+                "feedback": "Le pansement tient et la douleur retombe.",
+                "journal": "Soin d’une ampoule."
+              },
+              {
+                "label": "Passer à la pharmacie",
+                "detail": "Pansements spéciaux et conseils d’un pharmacien.",
+                "meta": "achat · 14 min",
+                "action": "event_effect",
+                "minutes": 14,
+                "effort": 2,
+                "fx": {
+                  "add": {
+                    "mental": -5,
+                    "global": 3,
+                    "short": 4
+                  }
+                },
+                "feedback": "Le pharmacien te vend un pansement adapté : la marche redevient confortable.",
+                "journal": "Passage en pharmacie pour une ampoule."
+              },
+              {
+                "label": "Serrer les dents et continuer",
+                "detail": "Ne pas perdre de temps, au prix d’une gêne qui grandit.",
+                "meta": "marche · 45 min",
+                "action": "event_effect",
+                "minutes": 45,
+                "effort": 15,
+                "fx": {
+                  "add": {
+                    "mental": 5,
+                    "short": -4
+                  }
+                },
+                "feedback": "Chaque pas rappelle l’ampoule. L’humeur s’en ressent.",
+                "journal": "Marche avec une ampoule.",
+                "walk": 0.9
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "found",
+      "contexts": [
+        "mountain",
+        "city",
+        "plain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": 0.55,
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "kind": "mountain"
+            },
+            {
+              "kind": "plain"
+            }
+          ],
+          "event": {
+            "tag": "SUR LE CHEMIN · OBJET",
+            "title": "Un objet est tombé près du chemin",
+            "description": "Tu repères un petit sachet de fruits secs abandonné au bord du chemin. Il est fermé, mais son propriétaire n’est pas visible.",
+            "choices": [
+              {
+                "label": "Le laisser sur place",
+                "detail": "Ne pas prendre ce qui ne t’appartient pas.",
+                "meta": "aucun effet · 1 min",
+                "action": "leave_found",
+                "minutes": 1,
+                "effort": 0
+              },
+              {
+                "label": "Le ramasser pour le déposer au prochain refuge",
+                "detail": "Un petit poids en plus, en espérant retrouver son propriétaire.",
+                "meta": "poids +120 g · 2 min",
+                "action": "take_found",
+                "minutes": 2,
+                "effort": 0
+              },
+              {
+                "label": "Faire une pause et vérifier son sac",
+                "detail": "S’assurer que rien ne s’est perdu pendant la marche.",
+                "meta": "pause · 5 min",
+                "action": "check_gear",
+                "minutes": 5,
+                "effort": 0
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "kind": "city"
+            }
+          ],
+          "event": {
+            "tag": "EN VILLE · OBJET TROUVÉ",
+            "title": "Un porte-monnaie est tombé sur le trottoir",
+            "description": "Il est resté là, près d’un passage piéton. Une carte et quelques billets dépassent. Personne ne semble le chercher.",
+            "choices": [
+              {
+                "label": "Le rapporter à la mairie ou à la police",
+                "detail": "Prendre le temps de faire les choses proprement.",
+                "meta": "détour · 18 min",
+                "action": "event_effect",
+                "minutes": 18,
+                "effort": 2,
+                "fx": {
+                  "add": {
+                    "mental": -6,
+                    "short": 1
+                  }
+                },
+                "feedback": "Un agent prend note. Tu repars avec la conscience tranquille.",
+                "journal": "Porte-monnaie rapporté aux autorités."
+              },
+              {
+                "label": "Le ramasser et chercher son propriétaire",
+                "detail": "Demander aux commerçants alentour.",
+                "meta": "recherche · 10 min",
+                "action": "event_effect",
+                "minutes": 10,
+                "effort": 0,
+                "fx": {},
+                "feedback": "Personne ne le reconnaît. Tu le déposes au commissariat le plus proche.",
+                "journal": "Recherche du propriétaire d’un porte-monnaie.",
+                "roll": {
+                  "p": 0.4,
+                  "fx": {
+                    "add": {
+                      "mental": -8,
+                      "satiety": 8,
+                      "hydration": 8
+                    }
+                  },
+                  "feedback": "Le propriétaire apparaît, soulagé, et t’offre un café et une viennoiserie."
+                }
+              },
+              {
+                "label": "Le laisser sur place",
+                "detail": "Ce n’est pas ton affaire, et la route est longue.",
+                "meta": "pause · 1 min",
+                "action": "event_effect",
+                "minutes": 1,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": 2
+                  }
+                },
+                "feedback": "Tu poursuis ton chemin, un peu mal à l’aise.",
+                "journal": "Porte-monnaie laissé sur place."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "contexts": [
+        "mountain",
+        "city",
+        "plain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "eq",
+          "$kind",
+          "city"
+        ],
+        1.4,
+        0.95
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "kind": "mountain"
+            }
+          ],
+          "event": {
+            "tag": "RENCONTRE",
+            "title": "Tu croises deux randonneurs",
+            "description": "Ils redescendent du secteur que tu t’apprêtes à rejoindre. Ils te saluent et parlent d’un passage un peu raviné plus haut.",
+            "context": "Une rencontre positive peut faire baisser la fatigue mentale.",
+            "choices": [
+              {
+                "label": "Échanger quelques conseils",
+                "detail": "Une information utile sur le terrain, et un sourire.",
+                "meta": "échange · 10 min",
+                "action": "talk_hikers",
+                "minutes": 10,
+                "effort": 0
+              },
+              {
+                "label": "Les saluer et continuer",
+                "detail": "Garder le rythme et rester concentré sur le chemin.",
+                "meta": "marche · 40 min",
+                "action": "pass_hikers",
+                "minutes": 40,
+                "effort": 15
+              },
+              {
+                "label": "Leur demander de l’eau",
+                "detail": "Ils peuvent dépanner, mais n’ont pas forcément de réserve.",
+                "meta": "demande · 5 min",
+                "action": "ask_water",
+                "minutes": 5,
+                "effort": 0
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "kind": "city"
+            }
+          ],
+          "event": {
+            "tag": "RENCONTRE",
+            "title": "Un habitant t’interpelle",
+            "description": "Il a vu ton sac et ta démarche : il te demande d’où tu viens, et te donne volontiers quelques conseils sur la suite.",
+            "context": "Une rencontre positive peut faire baisser la fatigue mentale.",
+            "choices": [
+              {
+                "label": "Échanger quelques conseils",
+                "detail": "Une information utile sur le terrain, et un sourire.",
+                "meta": "échange · 10 min",
+                "action": "talk_hikers",
+                "minutes": 10,
+                "effort": 0
+              },
+              {
+                "label": "Les saluer et continuer",
+                "detail": "Garder le rythme et rester concentré sur le chemin.",
+                "meta": "marche · 40 min",
+                "action": "pass_hikers",
+                "minutes": 40,
+                "effort": 15
+              },
+              {
+                "label": "Demander où remplir ta gourde",
+                "detail": "Ils peuvent dépanner, mais n’ont pas forcément de réserve.",
+                "meta": "demande · 5 min",
+                "action": "ask_water",
+                "minutes": 5,
+                "effort": 0
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "kind": "plain"
+            }
+          ],
+          "event": {
+            "tag": "RENCONTRE",
+            "title": "Un cycliste et un promeneur te croisent",
+            "description": "Ils ralentissent pour te saluer. L’un d’eux connaît bien les chemins du coin et te signale un tronçon boueux plus loin.",
+            "context": "Une rencontre positive peut faire baisser la fatigue mentale.",
+            "choices": [
+              {
+                "label": "Échanger quelques conseils",
+                "detail": "Une information utile sur le terrain, et un sourire.",
+                "meta": "échange · 10 min",
+                "action": "talk_hikers",
+                "minutes": 10,
+                "effort": 0
+              },
+              {
+                "label": "Les saluer et continuer",
+                "detail": "Garder le rythme et rester concentré sur le chemin.",
+                "meta": "marche · 40 min",
+                "action": "pass_hikers",
+                "minutes": 40,
+                "effort": 15
+              },
+              {
+                "label": "Leur demander de l’eau",
+                "detail": "Ils peuvent dépanner, mais n’ont pas forcément de réserve.",
+                "meta": "demande · 5 min",
+                "action": "ask_water",
+                "minutes": 5,
+                "effort": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-fog",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "gt",
+            [
+              "altitude"
+            ],
+            900
+          ],
+          [
+            "in",
+            "$season",
+            [
+              "autumn",
+              "winter",
+              "spring"
+            ]
+          ]
+        ],
+        [
+          "if",
+          [
+            "eq",
+            "$season",
+            "winter"
+          ],
+          1.6,
+          1.1
+        ],
+        [
+          "if",
+          [
+            "gt",
+            [
+              "altitude"
+            ],
+            1300
+          ],
+          0.5,
+          0
+        ]
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "MÉTÉO · BRUME",
+            "title": "Une brume épaisse gagne le versant",
+            "description": "Les reliefs proches restent visibles, mais les repères lointains disparaissent. Il devient plus difficile d’estimer la pente et la direction.",
+            "choices": [
+              {
+                "label": "Vérifier la carte et les repères",
+                "detail": "Prendre le temps de confirmer le prochain point de passage.",
+                "meta": "orientation · 12 min",
+                "action": "orient",
+                "minutes": 12,
+                "effort": 0
+              },
+              {
+                "label": "Avancer lentement en restant sur le balisage",
+                "detail": "Réduire l’allure et ne pas couper les lacets.",
+                "meta": "marche prudente · 45 min",
+                "action": "wind_walk",
+                "minutes": 45,
+                "effort": 16
+              },
+              {
+                "label": "Attendre à l’abri que la brume se lève",
+                "detail": "Faire une pause protégée, sans s’éloigner du chemin.",
+                "meta": "abri · 20 min",
+                "action": "shelter",
+                "minutes": 20,
+                "effort": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-wind",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "gte",
+          "$weather.wind",
+          2
+        ],
+        [
+          "add",
+          1.7,
+          [
+            "if",
+            [
+              "gt",
+              [
+                "altitude"
+              ],
+              1200
+            ],
+            1.4,
+            0
+          ]
+        ],
+        [
+          "if",
+          [
+            "eq",
+            "$exposure",
+            "wind"
+          ],
+          1.2,
+          0
+        ]
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "MÉTÉO · VENT",
+            "title": "Le vent se renforce sur le versant",
+            "description": "Les rafales arrivent par vagues. Dans les passages exposés, elles peuvent déstabiliser et accentuer le refroidissement.",
+            "context": "Une pause derrière le relief coûte du temps mais protège.",
+            "wx": {
+              "label": "Vent soutenu",
+              "icon": "≋",
+              "wind": 2,
+              "cold": 2
+            },
+            "choices": [
+              {
+                "label": "Se protéger derrière le relief",
+                "detail": "Attendre un moment dans une zone moins exposée.",
+                "meta": "pause · 10 min",
+                "action": "wind_shelter",
+                "minutes": 10,
+                "effort": 0
+              },
+              {
+                "label": "Avancer prudemment",
+                "detail": "Réduire l’allure et éviter les zones instables.",
+                "meta": "marche · 40 min",
+                "action": "wind_walk",
+                "minutes": 40,
+                "effort": 17
+              },
+              {
+                "label": "Forcer pour sortir du passage",
+                "detail": "Un effort important sur terrain exposé.",
+                "meta": "rapide · 25 min",
+                "action": "wind_force",
+                "minutes": 25,
+                "effort": 34,
+                "risk": 0.12,
+                "dangerous": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-scree",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "gt",
+          [
+            "altitude"
+          ],
+          1000
+        ],
+        1.5,
+        0.7
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "forest": false
+            }
+          ],
+          "event": {
+            "tag": "TERRAIN · PASSAGE DÉLICAT",
+            "title": "Un pierrier barre le passage",
+            "description": "Les blocs bougent par endroits sous le pied. Il faut choisir ses appuis avec soin.",
+            "choices": [
+              {
+                "label": "Passer lentement, un appui après l’autre",
+                "detail": "Garder l’équilibre et économiser les jambes.",
+                "meta": "prudence · 30 min",
+                "action": "slow_walk",
+                "minutes": 30,
+                "effort": 12
+              },
+              {
+                "label": "Traverser d’un pas décidé",
+                "detail": "Plus rapide, mais plus coûteux et moins tolérant à l’erreur.",
+                "meta": "rapide · 20 min",
+                "action": "wind_force",
+                "minutes": 20,
+                "effort": 29,
+                "risk": 0.12,
+                "dangerous": true
+              },
+              {
+                "label": "Faire une pause avant le passage",
+                "detail": "Retrouver de la précision avant de repartir.",
+                "meta": "pause · 15 min",
+                "action": "rest",
+                "minutes": 15,
+                "effort": 0
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "forest": true
+            }
+          ],
+          "event": {
+            "tag": "TERRAIN · PASSAGE DÉLICAT",
+            "title": "Les racines rendent le sentier glissant",
+            "description": "La terre humide et les racines créent des appuis irréguliers. Un faux pas est vite arrivé.",
+            "choices": [
+              {
+                "label": "Passer lentement, un appui après l’autre",
+                "detail": "Garder l’équilibre et économiser les jambes.",
+                "meta": "prudence · 30 min",
+                "action": "slow_walk",
+                "minutes": 30,
+                "effort": 12
+              },
+              {
+                "label": "Traverser d’un pas décidé",
+                "detail": "Plus rapide, mais plus coûteux et moins tolérant à l’erreur.",
+                "meta": "rapide · 20 min",
+                "action": "wind_force",
+                "minutes": 20,
+                "effort": 29,
+                "risk": 0.12,
+                "dangerous": true
+              },
+              {
+                "label": "Faire une pause avant le passage",
+                "detail": "Retrouver de la précision avant de repartir.",
+                "meta": "pause · 15 min",
+                "action": "rest",
+                "minutes": 15,
+                "effort": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-viewpoint",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "or",
+          "$weather.rain",
+          "$night"
+        ],
+        0,
+        [
+          "if",
+          [
+            "gt",
+            [
+              "altitude"
+            ],
+            1200
+          ],
+          1.8,
+          1.2
+        ]
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "MOMENT DE MONTAGNE",
+            "title": "Une éclaircie ouvre le panorama",
+            "description": "Les nuages se déchirent et la vallée apparaît entre les crêtes. Le paysage offre un vrai moment de répit après l’effort.",
+            "context": "Une pause contemplative aide à relâcher la fatigue mentale.",
+            "choices": [
+              {
+                "label": "Prendre dix minutes pour profiter du panorama",
+                "detail": "S’asseoir, boire une gorgée et laisser retomber la pression.",
+                "meta": "pause · 10 min",
+                "action": "scenic_pause",
+                "minutes": 10,
+                "effort": 0
+              },
+              {
+                "label": "Prendre une photo et repartir",
+                "detail": "Profiter brièvement de la vue sans casser le rythme.",
+                "meta": "arrêt · 3 min",
+                "action": "scenic_pause",
+                "minutes": 3,
+                "effort": 0
+              },
+              {
+                "label": "Continuer avant que le temps ne change",
+                "detail": "Conserver le rythme et rejoindre le prochain repère.",
+                "meta": "marche · 35 min",
+                "action": "pass_hikers",
+                "minutes": 35,
+                "effort": 14
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-shepherd",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "neq",
+            "$season",
+            "winter"
+          ],
+          [
+            "gte",
+            [
+              "altitude"
+            ],
+            600
+          ],
+          [
+            "lte",
+            [
+              "altitude"
+            ],
+            2000
+          ]
+        ],
+        1.2,
+        0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "RENCONTRE · BERGER",
+            "title": "Un berger rassemble son troupeau",
+            "description": "Un berger et son chien déplacent quelques bêtes près du sentier. Il te fait signe de patienter pendant que le passage se libère.",
+            "choices": [
+              {
+                "label": "Échanger quelques mots avec le berger",
+                "detail": "Demander des nouvelles du sentier et de la météo en altitude.",
+                "meta": "échange · 8 min",
+                "action": "shepherd_chat",
+                "minutes": 8,
+                "effort": 0
+              },
+              {
+                "label": "Attendre que le troupeau passe",
+                "detail": "Rester à distance et laisser les animaux traverser.",
+                "meta": "attente · 12 min",
+                "action": "pass_animals",
+                "minutes": 12,
+                "effort": 0
+              },
+              {
+                "label": "Contourner largement le troupeau",
+                "detail": "Éviter de stresser les animaux, au prix d’un petit détour.",
+                "meta": "détour · 20 min",
+                "action": "wind_walk",
+                "minutes": 20,
+                "effort": 8
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-wildlife",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "gt",
+          [
+            "altitude"
+          ],
+          800
+        ],
+        1.35,
+        0.75
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "season": "spring",
+              "altitude": {
+                "op": "lte",
+                "value": 1400
+              }
+            },
+            {
+              "season": "spring",
+              "altitude": {
+                "op": "gt",
+                "value": 1400
+              }
+            },
+            {
+              "season": "summer",
+              "altitude": {
+                "op": "lte",
+                "value": 1400
+              }
+            },
+            {
+              "season": "autumn",
+              "altitude": {
+                "op": "lte",
+                "value": 1400
+              }
+            },
+            {
+              "season": "autumn",
+              "altitude": {
+                "op": "gt",
+                "value": 1400
+              }
+            },
+            {
+              "season": "winter",
+              "altitude": {
+                "op": "lte",
+                "value": 1400
+              }
+            },
+            {
+              "season": "winter",
+              "altitude": {
+                "op": "gt",
+                "value": 1400
+              }
+            }
+          ],
+          "event": {
+            "tag": "RENCONTRE · FAUNE",
+            "title": "Des animaux apparaissent sur le versant",
+            "description": "Quelques silhouettes se déplacent dans les pentes : peut-être des isards. Le sentier passe à distance du troupeau.",
+            "choices": [
+              {
+                "label": "Observer en silence",
+                "detail": "Prendre un instant pour regarder sans approcher.",
+                "meta": "pause · 10 min",
+                "action": "observe_animals",
+                "minutes": 10,
+                "effort": 0
+              },
+              {
+                "label": "Passer calmement à distance",
+                "detail": "Continuer en laissant le passage libre.",
+                "meta": "marche · 35 min",
+                "action": "pass_animals",
+                "minutes": 35,
+                "effort": 13
+              },
+              {
+                "label": "S’approcher pour une photo",
+                "detail": "Une mauvaise idée : risque de déranger la faune et de perdre du temps.",
+                "meta": "marche · 15 min",
+                "action": "approach_animals",
+                "minutes": 15,
+                "effort": 5,
+                "risk": 0.13,
+                "dangerous": true
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "season": "summer",
+              "altitude": {
+                "op": "gt",
+                "value": 1400
+              }
+            }
+          ],
+          "event": {
+            "tag": "RENCONTRE · FAUNE",
+            "title": "Des marmottes sifflent sur la pente",
+            "description": "Un sifflet aigu court d’un terrier à l’autre : le moindre mouvement a été repéré. Quelques silhouettes se dressent sur les rochers.",
+            "choices": [
+              {
+                "label": "Observer en silence",
+                "detail": "Prendre un instant pour regarder sans approcher.",
+                "meta": "pause · 10 min",
+                "action": "observe_animals",
+                "minutes": 10,
+                "effort": 0
+              },
+              {
+                "label": "Passer calmement à distance",
+                "detail": "Continuer en laissant le passage libre.",
+                "meta": "marche · 35 min",
+                "action": "pass_animals",
+                "minutes": 35,
+                "effort": 13
+              },
+              {
+                "label": "S’approcher pour une photo",
+                "detail": "Une mauvaise idée : risque de déranger la faune et de perdre du temps.",
+                "meta": "marche · 15 min",
+                "action": "approach_animals",
+                "minutes": 15,
+                "effort": 5,
+                "risk": 0.13,
+                "dangerous": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-stream",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "add",
+        [
+          "if",
+          [
+            "mild"
+          ],
+          0.9,
+          0.3
+        ],
+        [
+          "if",
+          "$weather.rain",
+          1.2,
+          0
+        ]
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "weather.rain": false
+            }
+          ],
+          "event": {
+            "tag": "TERRAIN · TORRENT",
+            "title": "Un torrent coupe le sentier",
+            "description": "L’eau claire et froide dévale entre les blocs. Il n’y a pas de pont, juste quelques pierres plus ou moins stables.",
+            "choices": [
+              {
+                "label": "Chercher un gué de pierres sèches",
+                "detail": "Tester chaque appui avant de peser dessus.",
+                "meta": "prudence · 15 min",
+                "action": "event_effect",
+                "minutes": 15,
+                "effort": 6,
+                "fx": {},
+                "feedback": "Tu traverses avec précaution.",
+                "journal": "Traversée d’un torrent par un gué.",
+                "roll": {
+                  "p": 0.78,
+                  "fx": {
+                    "add": {
+                      "mental": -2
+                    }
+                  },
+                  "feedback": "Les pierres tiennent : tu passes sans te mouiller.",
+                  "elseFx": {
+                    "add": {
+                      "cold": 9,
+                      "mental": 4
+                    }
+                  },
+                  "elseFeedback": "Une pierre bascule : tu finis jusqu’aux genoux dans l’eau glacée."
+                },
+                "walk": 0.4
+              },
+              {
+                "label": "Traverser directement, chaussures aux pieds",
+                "detail": "Rapide, mais l’eau est vive et le courant pousse.",
+                "meta": "risqué · 5 min",
+                "action": "event_effect",
+                "minutes": 5,
+                "effort": 10,
+                "risk": 0.05,
+                "dangerous": true,
+                "fx": {
+                  "style": "hard",
+                  "add": {
+                    "cold": 7,
+                    "mental": 2
+                  }
+                },
+                "feedback": "Tu traverses d’un trait. Les chaussures sont détrempées.",
+                "journal": "Traversée directe d’un torrent.",
+                "walk": 1
+              },
+              {
+                "label": "Remonter le cours pour un passage plus facile",
+                "detail": "Plus long, mais le lit s’élargit et l’eau ralentit.",
+                "meta": "détour · 25 min",
+                "action": "event_effect",
+                "minutes": 25,
+                "effort": 14,
+                "fx": {
+                  "add": {
+                    "mental": 2
+                  }
+                },
+                "feedback": "Un peu plus haut, l’eau s’étale : le passage est franc.",
+                "journal": "Détour vers l’amont pour franchir un torrent.",
+                "walk": 0.3
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "weather.rain": true
+            }
+          ],
+          "event": {
+            "tag": "TERRAIN · TORRENT",
+            "title": "Un torrent coupe le sentier",
+            "description": "La pluie a fait grossir l’eau : elle court, trouble et rapide, entre les blocs. Le passage habituel est à peine visible.",
+            "choices": [
+              {
+                "label": "Chercher un gué de pierres sèches",
+                "detail": "Tester chaque appui avant de peser dessus.",
+                "meta": "prudence · 15 min",
+                "action": "event_effect",
+                "minutes": 15,
+                "effort": 6,
+                "fx": {},
+                "feedback": "Tu traverses avec précaution.",
+                "journal": "Traversée d’un torrent par un gué.",
+                "roll": {
+                  "p": 0.55,
+                  "fx": {
+                    "add": {
+                      "mental": -2
+                    }
+                  },
+                  "feedback": "Les pierres tiennent : tu passes sans te mouiller.",
+                  "elseFx": {
+                    "add": {
+                      "cold": 9,
+                      "mental": 4
+                    }
+                  },
+                  "elseFeedback": "Une pierre bascule : tu finis jusqu’aux genoux dans l’eau glacée."
+                },
+                "walk": 0.4
+              },
+              {
+                "label": "Traverser directement, chaussures aux pieds",
+                "detail": "Rapide, mais l’eau est vive et le courant pousse.",
+                "meta": "risqué · 5 min",
+                "action": "event_effect",
+                "minutes": 5,
+                "effort": 10,
+                "risk": 0.09,
+                "dangerous": true,
+                "fx": {
+                  "style": "hard",
+                  "add": {
+                    "cold": 7,
+                    "mental": 2
+                  }
+                },
+                "feedback": "Tu traverses d’un trait. Les chaussures sont détrempées.",
+                "journal": "Traversée directe d’un torrent.",
+                "walk": 1
+              },
+              {
+                "label": "Remonter le cours pour un passage plus facile",
+                "detail": "Plus long, mais le lit s’élargit et l’eau ralentit.",
+                "meta": "détour · 25 min",
+                "action": "event_effect",
+                "minutes": 25,
+                "effort": 14,
+                "fx": {
+                  "add": {
+                    "mental": 2
+                  }
+                },
+                "feedback": "Un peu plus haut, l’eau s’étale : le passage est franc.",
+                "journal": "Détour vers l’amont pour franchir un torrent.",
+                "walk": 0.3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-storm",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "eq",
+            "$season",
+            "summer"
+          ],
+          [
+            "gte",
+            "$hour",
+            13
+          ],
+          [
+            "lt",
+            "$hour",
+            19
+          ]
+        ],
+        1.6,
+        [
+          "if",
+          [
+            "and",
+            [
+              "eq",
+              "$season",
+              "spring"
+            ],
+            [
+              "gte",
+              "$hour",
+              14
+            ],
+            [
+              "lt",
+              "$hour",
+              18
+            ]
+          ],
+          0.5,
+          0
+        ]
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "MÉTÉO · ORAGE",
+            "title": "Des nuages noirs montent derrière la crête",
+            "description": "Le ciel s’est assombri d’un coup et le tonnerre gronde, encore lointain. En altitude, un orage devient vite dangereux : il faut décider maintenant.",
+            "context": "Éviter les crêtes et les arbres isolés ; chercher un creux du terrain.",
+            "wx": {
+              "label": "Orage menaçant",
+              "icon": "☂",
+              "rain": true,
+              "cold": 3,
+              "wind": 2
+            },
+            "choices": [
+              {
+                "label": "Redescendre vite vers les arbres ou le fond de vallée",
+                "detail": "S’éloigner des points hauts avant que l’orage n’éclate.",
+                "meta": "rapide · 30 min",
+                "action": "event_effect",
+                "minutes": 30,
+                "effort": 26,
+                "risk": 0.05,
+                "dangerous": true,
+                "fx": {
+                  "style": "hard",
+                  "add": {
+                    "mental": 3,
+                    "cold": 3
+                  }
+                },
+                "feedback": "Tu perds de l’altitude à grands pas. Les premières gouttes te rattrapent à l’abri des arbres.",
+                "journal": "Descente rapide devant un orage."
+              },
+              {
+                "label": "S’abriter dans un creux et attendre",
+                "detail": "S’accroupir à l’écart des crêtes, sac posé à distance.",
+                "meta": "abri · 35 min",
+                "action": "event_effect",
+                "minutes": 35,
+                "effort": 0,
+                "fx": {
+                  "style": "shelter",
+                  "add": {
+                    "cold": 4,
+                    "mental": 3,
+                    "heat": -10
+                  }
+                },
+                "feedback": "L’orage passe au-dessus de toi. Tu attends que le tonnerre s’éloigne.",
+                "journal": "Attente à l’abri d’un orage."
+              },
+              {
+                "label": "Continuer vers la crête sans attendre",
+                "detail": "Gagner du temps, mais en terrain totalement exposé.",
+                "meta": "risqué · 30 min",
+                "action": "event_effect",
+                "minutes": 30,
+                "effort": 30,
+                "risk": 0.2,
+                "dangerous": true,
+                "fx": {
+                  "style": "hard",
+                  "add": {
+                    "mental": 6
+                  }
+                },
+                "feedback": "Tu forces le pas sous un ciel menaçant.",
+                "journal": "Poursuite vers la crête malgré l’orage.",
+                "walk": 1.2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-snow",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "eq",
+            "$season",
+            "winter"
+          ],
+          [
+            "gt",
+            [
+              "altitude"
+            ],
+            700
+          ]
+        ],
+        1.8,
+        [
+          "if",
+          [
+            "and",
+            [
+              "eq",
+              "$season",
+              "spring"
+            ],
+            [
+              "gt",
+              [
+                "altitude"
+              ],
+              1500
+            ]
+          ],
+          1.2,
+          [
+            "if",
+            [
+              "and",
+              [
+                "eq",
+                "$season",
+                "autumn"
+              ],
+              [
+                "gt",
+                [
+                  "altitude"
+                ],
+                1800
+              ]
+            ],
+            0.6,
+            0
+          ]
+        ]
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "TERRAIN · NEIGE",
+            "title": "Une plaque de neige durcie recouvre le sentier",
+            "description": "La neige a gelé en surface et masque le tracé. En pente, une glissade serait difficile à arrêter.",
+            "choices": [
+              {
+                "label": "Traverser lentement en taillant des appuis",
+                "detail": "Chaque pas est assuré avant de peser.",
+                "meta": "prudence · 30 min",
+                "action": "event_effect",
+                "minutes": 30,
+                "effort": 22,
+                "risk": 0.08,
+                "dangerous": true,
+                "fx": {
+                  "add": {
+                    "cold": 5,
+                    "mental": 3
+                  }
+                },
+                "feedback": "Tu passes sans incident, mais les mains et les pieds sont glacés.",
+                "journal": "Traversée d’un névé.",
+                "walk": 0.5
+              },
+              {
+                "label": "Contourner par les rochers découverts",
+                "detail": "Plus long, mais sur appuis fermes.",
+                "meta": "détour · 40 min",
+                "action": "event_effect",
+                "minutes": 40,
+                "effort": 18,
+                "fx": {
+                  "add": {
+                    "cold": 2,
+                    "mental": 2
+                  }
+                },
+                "feedback": "Le détour est pénible mais sûr.",
+                "journal": "Contournement d’un névé.",
+                "walk": 0.5
+              },
+              {
+                "label": "Attendre que le soleil adoucisse la neige",
+                "detail": "Le redoux la rendra moins glissante, mais le froid s’installe.",
+                "meta": "attente · 25 min",
+                "action": "event_effect",
+                "minutes": 25,
+                "effort": 0,
+                "fx": {
+                  "style": "rest",
+                  "add": {
+                    "cold": 5,
+                    "mental": 2
+                  }
+                },
+                "feedback": "Tu patientes en battant la semelle. La surface est un peu moins dure.",
+                "journal": "Attente avant un passage enneigé."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-cabin",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "gt",
+          [
+            "altitude"
+          ],
+          1000
+        ],
+        [
+          "if",
+          [
+            "or",
+            "$weather.rain",
+            [
+              "gt",
+              "$g.cold",
+              40
+            ],
+            [
+              "lt",
+              "$g.global",
+              55
+            ]
+          ],
+          2.2,
+          0.7
+        ],
+        0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "ABRI · CABANE",
+            "title": "Une cabane de berger, porte ouverte",
+            "description": "Quatre murs de pierre, un toit de lauzes et un banc. L’intérieur sent la fumée froide, mais on y est à l’abri du vent.",
+            "choices": [
+              {
+                "label": "Se reposer à l’intérieur",
+                "detail": "Sortir du vent et laisser le corps se réchauffer.",
+                "meta": "abri · 25 min",
+                "action": "event_effect",
+                "minutes": 25,
+                "effort": 0,
+                "fx": {
+                  "style": "shelter",
+                  "add": {
+                    "cold": -10,
+                    "heat": -6,
+                    "medium": 14,
+                    "mental": -8
+                  }
+                },
+                "feedback": "À l’abri, le corps se réchauffe et l’esprit se détend.",
+                "journal": "Pause dans une cabane de berger."
+              },
+              {
+                "label": "Y prendre un vrai repas",
+                "detail": "Profiter de l’abri pour manger sans se presser.",
+                "meta": "repas · 20 min",
+                "action": "event_effect",
+                "minutes": 20,
+                "effort": 0,
+                "fx": {
+                  "eat": true,
+                  "style": "shelter",
+                  "add": {
+                    "cold": -6,
+                    "mental": -5,
+                    "medium": 6
+                  }
+                },
+                "feedback": "Manger à couvert, assis, change tout.",
+                "journal": "Repas dans une cabane."
+              },
+              {
+                "label": "Jeter un œil et repartir",
+                "detail": "Ne pas perdre le rythme.",
+                "meta": "marche · 30 min",
+                "action": "pass_hikers",
+                "minutes": 30,
+                "effort": 13
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m-trailmarks",
+      "contexts": [
+        "mountain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "gt",
+          [
+            "altitude"
+          ],
+          1200
+        ],
+        1.1,
+        0.6
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "ORIENTATION · BALISAGE",
+            "title": "Le balisage disparaît",
+            "description": "La dernière marque se trouve loin derrière toi, et plusieurs traces d’animaux partent dans toutes les directions.",
+            "choices": [
+              {
+                "label": "Revenir à la dernière marque et chercher la suite",
+                "detail": "Perdre quelques minutes pour être sûr de la direction.",
+                "meta": "retour · 14 min",
+                "action": "event_effect",
+                "minutes": 14,
+                "effort": 8,
+                "fx": {
+                  "add": {
+                    "mental": -1
+                  }
+                },
+                "feedback": "La suite du balisage apparaît derrière un rocher.",
+                "journal": "Retour au dernier balisage pour retrouver la suite."
+              },
+              {
+                "label": "Suivre les cairns en gardant le cap",
+                "detail": "Faire confiance aux petits tas de pierres.",
+                "meta": "risqué · 30 min",
+                "action": "event_effect",
+                "minutes": 30,
+                "effort": 15,
+                "risk": 0.07,
+                "dangerous": true,
+                "fx": {
+                  "add": {
+                    "mental": 3
+                  }
+                },
+                "feedback": "Les cairns mènent plus ou moins là où il faut.",
+                "journal": "Progression guidée par des cairns.",
+                "walk": 0.8
+              },
+              {
+                "label": "Consulter la carte et prendre un azimut",
+                "detail": "Confirmer la direction avant de repartir.",
+                "meta": "orientation · 12 min",
+                "action": "orient",
+                "minutes": 12,
+                "effort": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "x-hunters",
+      "contexts": [
+        "mountain",
+        "plain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "in",
+            "$season",
+            [
+              "autumn",
+              "winter"
+            ]
+          ],
+          [
+            "daytime",
+            8,
+            18
+          ]
+        ],
+        [
+          "if",
+          "$forest",
+          1.5,
+          0.8
+        ],
+        0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "RENCONTRE · CHASSE",
+            "title": "Une battue est en cours",
+            "description": "Des coups de feu résonnent dans le bois voisin et un panneau « chasse en cours » est cloué à un arbre. Les chasseurs ne t’ont peut-être pas encore repéré.",
+            "choices": [
+              {
+                "label": "Signaler ta présence à voix haute",
+                "detail": "Parler fort et rester bien visible sur le chemin.",
+                "meta": "prudence · 5 min",
+                "action": "event_effect",
+                "minutes": 5,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": 2
+                  }
+                },
+                "feedback": "Un chasseur te répond au loin : il sait désormais que tu es là.",
+                "journal": "Présence signalée à des chasseurs."
+              },
+              {
+                "label": "Contourner la zone par l’extérieur",
+                "detail": "Éviter le bois et ses coups de feu.",
+                "meta": "détour · 28 min",
+                "action": "event_effect",
+                "minutes": 28,
+                "effort": 14,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Le détour est long, mais tu marches l’esprit libre.",
+                "journal": "Contournement d’une zone de chasse.",
+                "walk": 0.5
+              },
+              {
+                "label": "Attendre que la battue s’éloigne",
+                "detail": "Patienter à découvert, à bonne distance.",
+                "meta": "attente · 20 min",
+                "action": "event_effect",
+                "minutes": 20,
+                "effort": 0,
+                "fx": {
+                  "style": "rest",
+                  "add": {
+                    "cold": 3,
+                    "mental": 1
+                  }
+                },
+                "feedback": "Les voix et les chiens s’éloignent peu à peu.",
+                "journal": "Attente pendant une battue."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-dog",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "daytime",
+          7,
+          19.5
+        ],
+        1.1,
+        0.3
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "RENCONTRE · FERME",
+            "title": "Un chien de ferme aboie derrière un portail",
+            "description": "Il s’est précipité contre la grille à ton approche. Le portail a l’air fermé, mais le chien est bien décidé à te faire savoir que c’est chez lui.",
+            "choices": [
+              {
+                "label": "Continuer calmement sans le regarder",
+                "detail": "Rester à distance, d’un pas régulier.",
+                "meta": "marche · 25 min",
+                "action": "event_effect",
+                "minutes": 25,
+                "effort": 10,
+                "fx": {},
+                "feedback": "Tu poursuis ton chemin.",
+                "journal": "Passage devant un chien de ferme.",
+                "roll": {
+                  "p": 0.8,
+                  "feedback": "Le chien s’arrête de lui-même quand tu t’éloignes.",
+                  "elseFx": {
+                    "add": {
+                      "mental": 4
+                    }
+                  },
+                  "elseFeedback": "Il te suit en aboyant jusqu’au bout du champ : désagréable."
+                },
+                "walk": 1
+              },
+              {
+                "label": "Contourner la ferme par les champs",
+                "detail": "Plus long, mais sans surprise.",
+                "meta": "détour · 20 min",
+                "action": "event_effect",
+                "minutes": 20,
+                "effort": 12,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Le détour évite toute confrontation.",
+                "journal": "Détour autour d’une ferme.",
+                "walk": 0.5
+              },
+              {
+                "label": "Appeler le propriétaire",
+                "detail": "Faire un peu de bruit pour qu’on vienne le calmer.",
+                "meta": "échange · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {},
+                "feedback": "Personne ne vient : tu repars au bout de quelques minutes.",
+                "journal": "Appel du propriétaire d’une ferme.",
+                "roll": {
+                  "p": 0.55,
+                  "fx": {
+                    "add": {
+                      "mental": -4
+                    },
+                    "sip": 250
+                  },
+                  "feedback": "Une fermière sort, rappelle le chien, et te propose un verre d’eau fraîche."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-gate",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "daytime",
+          7,
+          19.5
+        ],
+        1.0,
+        0.4
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "TERRAIN · CLÔTURE",
+            "title": "Un portail et un fil électrique barrent le chemin",
+            "description": "Une barrière de pâture ferme le sentier. Des vaches ruminent plus loin et le fil sur le haut du portail est probablement électrifié.",
+            "choices": [
+              {
+                "label": "Ouvrir avec précaution et refermer derrière toi",
+                "detail": "Le geste qui évite les ennuis à tout le monde.",
+                "meta": "passage · 6 min",
+                "action": "event_effect",
+                "minutes": 6,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -1
+                  }
+                },
+                "feedback": "Le portail est refermé proprement : tout est en ordre.",
+                "journal": "Portail de pâture ouvert et refermé."
+              },
+              {
+                "label": "Enjamber la clôture",
+                "detail": "Plus rapide, mais le fil peut te surprendre.",
+                "meta": "risqué · 3 min",
+                "action": "event_effect",
+                "minutes": 3,
+                "effort": 4,
+                "risk": 0.05,
+                "dangerous": true,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Tu passes de justesse sans toucher le fil.",
+                "journal": "Clôture enjambée.",
+                "walk": 1
+              },
+              {
+                "label": "Contourner la pâture",
+                "detail": "Longer la clôture jusqu’à un autre passage.",
+                "meta": "détour · 22 min",
+                "action": "event_effect",
+                "minutes": 22,
+                "effort": 12,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Un autre passage s’ouvre un peu plus loin.",
+                "journal": "Contournement d’une pâture.",
+                "walk": 0.5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-mud",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        "$weather.rain",
+        2.2,
+        [
+          "if",
+          [
+            "wetGround"
+          ],
+          1.1,
+          0.1
+        ]
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "TERRAIN · BOUE",
+            "title": "Le chemin des champs est détrempé",
+            "description": "L’argile colle aux chaussures et s’accumule en semelles lourdes. Chaque pas demande plus d’effort que le précédent.",
+            "choices": [
+              {
+                "label": "Marcher sur la bordure herbeuse",
+                "detail": "Moins collant, mais le bas-côté est inégal.",
+                "meta": "marche · 30 min",
+                "action": "event_effect",
+                "minutes": 30,
+                "effort": 16,
+                "fx": {
+                  "add": {
+                    "mental": 3
+                  }
+                },
+                "feedback": "Les chaussures restent à peu près propres, au prix d’efforts de chevilles.",
+                "journal": "Progression sur la bordure d’un chemin boueux.",
+                "walk": 0.7
+              },
+              {
+                "label": "Foncer à travers",
+                "detail": "Le plus direct, mais très coûteux.",
+                "meta": "rapide · 20 min",
+                "action": "event_effect",
+                "minutes": 20,
+                "effort": 26,
+                "fx": {
+                  "style": "hard",
+                  "add": {
+                    "mental": 4,
+                    "short": -3
+                  }
+                },
+                "feedback": "Tu patauges. Les jambes sont lourdes, les chaussures aussi.",
+                "journal": "Traversée directe d’un chemin boueux.",
+                "walk": 1
+              },
+              {
+                "label": "Prendre la route goudronnée à côté",
+                "detail": "Un détour sur le bitume, mais sur sol ferme.",
+                "meta": "détour · 35 min",
+                "action": "event_effect",
+                "minutes": 35,
+                "effort": 13,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Le bitume est monotone mais sûr.",
+                "journal": "Détour par la route pour éviter la boue.",
+                "walk": 0.8
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-farmstand",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "mild"
+          ],
+          [
+            "daytime",
+            8,
+            18.5
+          ]
+        ],
+        [
+          "if",
+          [
+            "or",
+            [
+              "lt",
+              "$g.satiety",
+              55
+            ],
+            [
+              "lt",
+              "$g.hydration",
+              55
+            ]
+          ],
+          2.2,
+          1.0
+        ],
+        0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "season": "spring"
+            },
+            {
+              "season": "autumn"
+            },
+            {
+              "season": "winter"
+            }
+          ],
+          "event": {
+            "tag": "COMMERCE · FERME",
+            "title": "Un étal de vente directe au bord du chemin",
+            "description": "Des cagettes de pommes, de noix et de pots de miel, une balance et une boîte pour l’argent.",
+            "choices": [
+              {
+                "label": "Acheter des fruits et les manger sur place",
+                "detail": "Un vrai coup de fraîcheur et de sucre.",
+                "meta": "achat · 10 min",
+                "action": "event_effect",
+                "minutes": 10,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "satiety": 14,
+                    "hydration": 6,
+                    "mental": -4,
+                    "global": 3
+                  }
+                },
+                "feedback": "Les fruits sont mûrs à point : le moral remonte.",
+                "journal": "Fruits achetés dans une ferme."
+              },
+              {
+                "label": "Prendre des provisions pour la suite",
+                "detail": "Pain, fromage, fruits secs.",
+                "meta": "achat · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "give": {
+                    "name": "Provisions de la ferme",
+                    "category": "Alimentation",
+                    "weight": 0.4,
+                    "volume": 0.5,
+                    "slot": "quick",
+                    "icon": "◒",
+                    "type": "food",
+                    "qty": 2
+                  },
+                  "add": {
+                    "mental": -2
+                  }
+                },
+                "feedback": "Le sac est un peu plus lourd, mais bien mieux garni.",
+                "journal": "Provisions achetées dans une ferme."
+              },
+              {
+                "label": "Remplir les gourdes au robinet de la ferme",
+                "detail": "Demander l’autorisation, puis remplir.",
+                "meta": "eau · 6 min",
+                "action": "event_effect",
+                "minutes": 6,
+                "effort": 0,
+                "fx": {
+                  "fill": 1000,
+                  "add": {
+                    "mental": -1
+                  }
+                },
+                "feedback": "La fermière te laisse remplir tes gourdes au robinet de la cour.",
+                "journal": "Gourdes remplies à la ferme."
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "season": "summer"
+            }
+          ],
+          "event": {
+            "tag": "COMMERCE · FERME",
+            "title": "Un étal de vente directe au bord du chemin",
+            "description": "Des cagettes de fruits et de tomates, une balance et une boîte pour l’argent : la ferme fait confiance aux passants.",
+            "choices": [
+              {
+                "label": "Acheter des fruits et les manger sur place",
+                "detail": "Un vrai coup de fraîcheur et de sucre.",
+                "meta": "achat · 10 min",
+                "action": "event_effect",
+                "minutes": 10,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "satiety": 14,
+                    "hydration": 6,
+                    "mental": -4,
+                    "global": 3
+                  }
+                },
+                "feedback": "Les fruits sont mûrs à point : le moral remonte.",
+                "journal": "Fruits achetés dans une ferme."
+              },
+              {
+                "label": "Prendre des provisions pour la suite",
+                "detail": "Pain, fromage, fruits secs.",
+                "meta": "achat · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "give": {
+                    "name": "Provisions de la ferme",
+                    "category": "Alimentation",
+                    "weight": 0.4,
+                    "volume": 0.5,
+                    "slot": "quick",
+                    "icon": "◒",
+                    "type": "food",
+                    "qty": 2
+                  },
+                  "add": {
+                    "mental": -2
+                  }
+                },
+                "feedback": "Le sac est un peu plus lourd, mais bien mieux garni.",
+                "journal": "Provisions achetées dans une ferme."
+              },
+              {
+                "label": "Remplir les gourdes au robinet de la ferme",
+                "detail": "Demander l’autorisation, puis remplir.",
+                "meta": "eau · 6 min",
+                "action": "event_effect",
+                "minutes": 6,
+                "effort": 0,
+                "fx": {
+                  "fill": 1000,
+                  "add": {
+                    "mental": -1
+                  }
+                },
+                "feedback": "La fermière te laisse remplir tes gourdes au robinet de la cour.",
+                "journal": "Gourdes remplies à la ferme."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-tractor",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "mild"
+          ],
+          [
+            "daytime",
+            7,
+            19.5
+          ]
+        ],
+        1.0,
+        0.2
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "RENCONTRE · AGRICULTURE",
+            "title": "Un tracteur et sa remorque arrivent en face",
+            "description": "Le chemin est à peine plus large que la machine. Le conducteur ralentit, mais la poussière retombe sur toi avant même qu’il ait fini de passer.",
+            "choices": [
+              {
+                "label": "Te ranger dans le fossé et attendre",
+                "detail": "Laisser passer sans prendre de risque.",
+                "meta": "attente · 5 min",
+                "action": "event_effect",
+                "minutes": 5,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Le tracteur passe lentement, le conducteur te salue.",
+                "journal": "Passage d’un tracteur."
+              },
+              {
+                "label": "Saluer le conducteur et échanger quelques mots",
+                "detail": "Les agriculteurs connaissent le terrain.",
+                "meta": "échange · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {},
+                "feedback": "Il te souhaite bon courage et reprend sa route.",
+                "journal": "Échange avec un agriculteur.",
+                "roll": {
+                  "p": 0.4,
+                  "fx": {
+                    "sip": 250,
+                    "add": {
+                      "mental": -4
+                    }
+                  },
+                  "feedback": "Il te tend une bouteille d’eau et te conseille un raccourci par les chemins."
+                }
+              },
+              {
+                "label": "Courir sur le bas-côté pour dépasser la remorque",
+                "detail": "Gagner du temps, au prix d’un petit sprint.",
+                "meta": "risqué · 3 min",
+                "action": "event_effect",
+                "minutes": 3,
+                "effort": 12,
+                "risk": 0.04,
+                "dangerous": true,
+                "fx": {
+                  "style": "hard",
+                  "add": {
+                    "short": -4
+                  }
+                },
+                "feedback": "Tu te faufiles de justesse, essoufflé.",
+                "journal": "Dépassement d’une remorque.",
+                "walk": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-road",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": 0.9,
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "random": {
+                "op": "lt",
+                "value": 0.4
+              }
+            }
+          ],
+          "event": {
+            "tag": "TERRAIN · TRAVERSÉE",
+            "title": "Un passage à niveau est fermé",
+            "description": "Les barrières sont baissées et une sonnerie résonne. Un train arrive, ou vient de passer : on ne sait jamais combien de temps cela dure.",
+            "choices": [
+              {
+                "label": "Attendre que les barrières se lèvent",
+                "detail": "Patienter, sans prendre de risque.",
+                "meta": "attente · 6 min",
+                "action": "event_effect",
+                "minutes": 6,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "La voie se libère : tu traverses sans histoire.",
+                "journal": "Attente avant une traversée."
+              },
+              {
+                "label": "Passer par la passerelle piétonne, plus loin",
+                "detail": "Un détour, mais sûr.",
+                "meta": "détour · 15 min",
+                "action": "event_effect",
+                "minutes": 15,
+                "effort": 8,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "La passerelle t’évite l’attente.",
+                "journal": "Traversée d’une voie dangereuse.",
+                "walk": 0.5
+              },
+              {
+                "label": "Chercher un passage souterrain",
+                "detail": "Longer la voie à la recherche d’un tunnel.",
+                "meta": "détour · 18 min",
+                "action": "event_effect",
+                "minutes": 18,
+                "effort": 9,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Un petit tunnel passe en dessous : plus sûr, mais plus long.",
+                "journal": "Passage souterrain sous une voie.",
+                "walk": 0.4
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "random": {
+                "op": "gte",
+                "value": 0.4
+              }
+            }
+          ],
+          "event": {
+            "tag": "TERRAIN · TRAVERSÉE",
+            "title": "Une route départementale coupe le chemin",
+            "description": "Les voitures filent à pleine vitesse sur cette ligne droite, sans trottoir et sans passage piéton.",
+            "choices": [
+              {
+                "label": "Attendre un vrai trou dans la circulation",
+                "detail": "Patienter, sans prendre de risque.",
+                "meta": "attente · 6 min",
+                "action": "event_effect",
+                "minutes": 6,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "La voie se libère : tu traverses sans histoire.",
+                "journal": "Attente avant une traversée."
+              },
+              {
+                "label": "Traverser vite entre deux voitures",
+                "detail": "Rapide, mais la route est dangereuse.",
+                "meta": "rapide · 2 min",
+                "action": "event_effect",
+                "minutes": 2,
+                "effort": 6,
+                "risk": 0.06,
+                "dangerous": true,
+                "fx": {
+                  "add": {
+                    "mental": 3
+                  }
+                },
+                "feedback": "Tu traverses en courant, le cœur battant.",
+                "journal": "Traversée d’une voie dangereuse.",
+                "walk": 1
+              },
+              {
+                "label": "Chercher un passage souterrain",
+                "detail": "Longer la voie à la recherche d’un tunnel.",
+                "meta": "détour · 18 min",
+                "action": "event_effect",
+                "minutes": 18,
+                "effort": 9,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Un petit tunnel passe en dessous : plus sûr, mais plus long.",
+                "journal": "Passage souterrain sous une voie.",
+                "walk": 0.4
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-monotony",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "gt",
+          "$g.mental",
+          30
+        ],
+        1.4,
+        0.6
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "MORAL · MONOTONIE",
+            "title": "La ligne droite n’en finit pas",
+            "description": "Un champ après l’autre, le même horizon. Le chemin est facile, et c’est justement ce qui use : le temps semble se dilater.",
+            "choices": [
+              {
+                "label": "Marcher en fredonnant ou en comptant ses pas",
+                "detail": "Occuper l’esprit pour faire passer le temps.",
+                "meta": "marche · 30 min",
+                "action": "event_effect",
+                "minutes": 30,
+                "effort": 10,
+                "fx": {
+                  "add": {
+                    "mental": -7
+                  }
+                },
+                "feedback": "Le temps passe plus vite quand l’esprit a quelque chose à faire.",
+                "journal": "Marche rythmée contre la monotonie.",
+                "walk": 1
+              },
+              {
+                "label": "Alterner marche rapide et marche lente",
+                "detail": "Casser l’uniformité par des changements de rythme.",
+                "meta": "marche · 30 min",
+                "action": "event_effect",
+                "minutes": 30,
+                "effort": 16,
+                "fx": {
+                  "add": {
+                    "mental": -3,
+                    "short": -2
+                  }
+                },
+                "feedback": "Les changements de rythme réveillent un peu les jambes.",
+                "journal": "Marche fractionnée.",
+                "walk": 1.1
+              },
+              {
+                "label": "S’arrêter sur un talus et regarder autour",
+                "detail": "Une vraie pause, sans écran, sans objectif.",
+                "meta": "pause · 12 min",
+                "action": "event_effect",
+                "minutes": 12,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -6,
+                    "medium": 4
+                  }
+                },
+                "feedback": "Le vent dans les herbes et un ciel immense : la pause fait du bien.",
+                "journal": "Pause contemplative dans les champs."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-insects",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "eq",
+          "$season",
+          "summer"
+        ],
+        1.2,
+        [
+          "if",
+          [
+            "eq",
+            "$season",
+            "spring"
+          ],
+          0.5,
+          0
+        ]
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "DÉSAGRÉMENT · INSECTES",
+            "title": "Les taons s’acharnent",
+            "description": "Une odeur de bête chaude, de l’herbe humide et un nuage qui ne te lâche plus. Chaque piqûre brûle.",
+            "choices": [
+              {
+                "label": "Accélérer pour les semer",
+                "detail": "Les insectes finissent par lâcher prise.",
+                "meta": "rapide · 30 min",
+                "action": "event_effect",
+                "minutes": 30,
+                "effort": 20,
+                "fx": {
+                  "add": {
+                    "mental": 3,
+                    "heat": 5
+                  }
+                },
+                "feedback": "Tu les distances, hors d’haleine.",
+                "journal": "Marche rapide pour fuir les taons.",
+                "walk": 1.2
+              },
+              {
+                "label": "Couvrir bras et nuque, marcher normalement",
+                "detail": "S’habiller pour limiter les piqûres.",
+                "meta": "marche · 40 min",
+                "action": "event_effect",
+                "minutes": 40,
+                "effort": 14,
+                "fx": {
+                  "add": {
+                    "mental": 2,
+                    "heat": 6
+                  }
+                },
+                "feedback": "Les piqûres sont rares, mais tu transpires sous les manches.",
+                "journal": "Protection contre les insectes.",
+                "walk": 1
+              },
+              {
+                "label": "S’arrêter dans le vent, sur une crête dégagée",
+                "detail": "Les taons détestent la brise.",
+                "meta": "pause · 15 min",
+                "action": "event_effect",
+                "minutes": 15,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -1,
+                    "heat": -4
+                  }
+                },
+                "feedback": "Dans le vent, ils disparaissent presque entièrement.",
+                "journal": "Pause au vent pour échapper aux insectes."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-wind",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "gte",
+          "$weather.wind",
+          2
+        ],
+        1.8,
+        0.2
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "MÉTÉO · VENT",
+            "title": "Le vent souffle sans obstacle dans la plaine",
+            "description": "Aucune haie, aucun relief : les rafales balaient les champs et te prennent de face. Chaque kilomètre coûte plus cher.",
+            "wx": {
+              "label": "Vent soutenu",
+              "icon": "≋",
+              "wind": 2,
+              "cold": 2
+            },
+            "choices": [
+              {
+                "label": "Marcher à l’abri d’une haie ou d’un talus",
+                "detail": "Ralentir un peu pour profiter d’un abri.",
+                "meta": "marche prudente · 40 min",
+                "action": "wind_walk",
+                "minutes": 40,
+                "effort": 15
+              },
+              {
+                "label": "Se réfugier le temps d’une accalmie",
+                "detail": "Attendre à l’abri d’un bosquet.",
+                "meta": "pause · 12 min",
+                "action": "wind_shelter",
+                "minutes": 12,
+                "effort": 0
+              },
+              {
+                "label": "Avancer à l’allure normale",
+                "detail": "Forcer le passage dans le vent.",
+                "meta": "rapide · 30 min",
+                "action": "wind_force",
+                "minutes": 30,
+                "effort": 28,
+                "risk": 0.03,
+                "dangerous": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-birds",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "in",
+          "$season",
+          [
+            "spring",
+            "autumn"
+          ]
+        ],
+        1.0,
+        0.4
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "season": "spring"
+            },
+            {
+              "season": "summer"
+            },
+            {
+              "season": "winter"
+            }
+          ],
+          "event": {
+            "tag": "MOMENT DE PLAINE",
+            "title": "Un vol d’oiseaux se pose dans le champ voisin",
+            "description": "Des dizaines d’oiseaux s’abattent sur les sillons, puis s’envolent d’un seul mouvement.",
+            "choices": [
+              {
+                "label": "S’arrêter pour les regarder",
+                "detail": "Un moment suspendu qui allège l’esprit.",
+                "meta": "pause · 8 min",
+                "action": "scenic_pause",
+                "minutes": 8,
+                "effort": 0
+              },
+              {
+                "label": "Marcher en les suivant des yeux",
+                "detail": "Garder le rythme sans rater le spectacle.",
+                "meta": "marche · 25 min",
+                "action": "pass_animals",
+                "minutes": 25,
+                "effort": 10
+              },
+              {
+                "label": "Prendre une photo et repartir",
+                "detail": "Le temps d’un cliché.",
+                "meta": "arrêt · 3 min",
+                "action": "scenic_pause",
+                "minutes": 3,
+                "effort": 0
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "season": "autumn"
+            }
+          ],
+          "event": {
+            "tag": "MOMENT DE PLAINE",
+            "title": "Des grues passent haut dans le ciel",
+            "description": "Leurs cris descendent avant qu’on ne les voie : un grand V traverse le ciel vers le sud.",
+            "choices": [
+              {
+                "label": "S’arrêter pour les regarder",
+                "detail": "Un moment suspendu qui allège l’esprit.",
+                "meta": "pause · 8 min",
+                "action": "scenic_pause",
+                "minutes": 8,
+                "effort": 0
+              },
+              {
+                "label": "Marcher en les suivant des yeux",
+                "detail": "Garder le rythme sans rater le spectacle.",
+                "meta": "marche · 25 min",
+                "action": "pass_animals",
+                "minutes": 25,
+                "effort": 10
+              },
+              {
+                "label": "Prendre une photo et repartir",
+                "detail": "Le temps d’un cliché.",
+                "meta": "arrêt · 3 min",
+                "action": "scenic_pause",
+                "minutes": 3,
+                "effort": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-rider",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "mild"
+          ],
+          [
+            "daytime",
+            7,
+            19.5
+          ]
+        ],
+        0.8,
+        0.2
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "RENCONTRE · CAVALIER",
+            "title": "Un cavalier te croise sur le chemin",
+            "description": "Le cheval ralentit en te voyant : il n’aime pas les sacs à dos. Le cavalier te demande de rester immobile le temps du passage.",
+            "choices": [
+              {
+                "label": "Rester immobile, sac tourné vers le talus",
+                "detail": "Le meilleur moyen de rassurer l’animal.",
+                "meta": "attente · 4 min",
+                "action": "event_effect",
+                "minutes": 4,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -1
+                  }
+                },
+                "feedback": "Le cheval passe, calme. Le cavalier te remercie.",
+                "journal": "Rencontre avec un cavalier."
+              },
+              {
+                "label": "Discuter avec le cavalier",
+                "detail": "Il connaît bien les chemins du coin.",
+                "meta": "échange · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -5
+                  }
+                },
+                "feedback": "Il te donne quelques conseils sur les chemins à éviter.",
+                "journal": "Échange avec un cavalier."
+              },
+              {
+                "label": "Te hâter pour libérer le chemin",
+                "detail": "Mauvais pour le cheval, et tu perds ton calme.",
+                "meta": "risqué · 3 min",
+                "action": "event_effect",
+                "minutes": 3,
+                "effort": 6,
+                "risk": 0.03,
+                "dangerous": true,
+                "fx": {
+                  "add": {
+                    "mental": 3
+                  }
+                },
+                "feedback": "Le cheval se cabre légèrement ; le cavalier te lance un regard agacé.",
+                "journal": "Passage trop rapide devant un cheval.",
+                "walk": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p-sky",
+      "contexts": [
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "or",
+          "$weather.rain",
+          "$night"
+        ],
+        0,
+        1.0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "MOMENT DE PLAINE",
+            "title": "Un grand ciel s’ouvre sur la plaine",
+            "description": "Les nuages se dispersent et la lumière dore les champs jusqu’à l’horizon. Rien ne se dresse entre toi et le ciel.",
+            "context": "Une pause contemplative aide à relâcher la fatigue mentale.",
+            "choices": [
+              {
+                "label": "S’asseoir quelques minutes dans l’herbe",
+                "detail": "Boire une gorgée et laisser retomber la pression.",
+                "meta": "pause · 10 min",
+                "action": "scenic_pause",
+                "minutes": 10,
+                "effort": 0
+              },
+              {
+                "label": "Prendre une photo et repartir",
+                "detail": "Profiter brièvement de la vue.",
+                "meta": "arrêt · 3 min",
+                "action": "scenic_pause",
+                "minutes": 3,
+                "effort": 0
+              },
+              {
+                "label": "Continuer d’un bon pas",
+                "detail": "Profiter de la lumière pour avancer.",
+                "meta": "marche · 35 min",
+                "action": "pass_hikers",
+                "minutes": 35,
+                "effort": 14
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-fountain",
+      "contexts": [
+        "city"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "add",
+        1.0,
+        [
+          "if",
+          [
+            "lt",
+            "$waterMl",
+            800
+          ],
+          1.6,
+          0
+        ],
+        [
+          "if",
+          [
+            "lt",
+            "$g.hydration",
+            55
+          ],
+          1.0,
+          0
+        ]
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "VILLE · EAU",
+            "title": "Une fontaine publique",
+            "description": "Une fontaine de pierre sur la petite place, avec un filet d’eau claire et un panneau « eau potable ».",
+            "choices": [
+              {
+                "label": "Remplir les gourdes et boire",
+                "detail": "Refaire les réserves avant de reprendre la route.",
+                "meta": "eau · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "fill": 1000,
+                  "sip": 250,
+                  "add": {
+                    "mental": -2
+                  }
+                },
+                "feedback": "Les gourdes sont pleines, et une bonne gorgée fait du bien.",
+                "journal": "Gourdes remplies à une fontaine."
+              },
+              {
+                "label": "Boire sur place",
+                "detail": "Se désaltérer sans toucher aux réserves.",
+                "meta": "boire · 4 min",
+                "action": "event_effect",
+                "minutes": 4,
+                "effort": 0,
+                "fx": {
+                  "sip": 500
+                },
+                "feedback": "Tu bois à longs traits, la tête sous le filet d’eau.",
+                "journal": "Pause à une fontaine."
+              },
+              {
+                "label": "Poursuivre sans s’arrêter",
+                "detail": "Ne pas casser le rythme.",
+                "meta": "aucun effet · 1 min",
+                "action": "event_effect",
+                "minutes": 1,
+                "effort": 0,
+                "fx": {},
+                "feedback": "Tu passes sans t’arrêter.",
+                "journal": "Fontaine ignorée."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-bakery",
+      "contexts": [
+        "city"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "daytime",
+          7,
+          19
+        ],
+        [
+          "add",
+          1.0,
+          [
+            "if",
+            [
+              "lt",
+              "$g.satiety",
+              60
+            ],
+            1.8,
+            0
+          ]
+        ],
+        0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "VILLE · COMMERCE",
+            "title": "Une boulangerie ouverte",
+            "description": "L’odeur du pain chaud t’accroche avant même la vitrine. Il y a des viennoiseries, des sandwichs et quelques clients qui attendent.",
+            "choices": [
+              {
+                "label": "Acheter de quoi manger tout de suite",
+                "detail": "Un vrai repas sur le pouce, à la terrasse voisine.",
+                "meta": "achat · 15 min",
+                "action": "event_effect",
+                "minutes": 15,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "satiety": 24,
+                    "global": 5,
+                    "mental": -5,
+                    "medium": 6
+                  }
+                },
+                "feedback": "Le sandwich est généreux et la pause fait du bien.",
+                "journal": "Repas pris dans une boulangerie."
+              },
+              {
+                "label": "Acheter du pain et du fromage pour la route",
+                "detail": "Remplir le sac pour les prochaines heures.",
+                "meta": "achat · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "give": {
+                    "name": "Pain et fromage",
+                    "category": "Alimentation",
+                    "weight": 0.35,
+                    "volume": 0.4,
+                    "slot": "quick",
+                    "icon": "◒",
+                    "type": "food",
+                    "qty": 2
+                  },
+                  "add": {
+                    "mental": -2
+                  }
+                },
+                "feedback": "Le sac est un peu plus lourd, mais les prochaines heures sont assurées.",
+                "journal": "Provisions achetées en boulangerie."
+              },
+              {
+                "label": "Seulement un café",
+                "detail": "Un petit coup de fouet, rien de plus.",
+                "meta": "achat · 5 min",
+                "action": "event_effect",
+                "minutes": 5,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -3,
+                    "short": 4,
+                    "urine": 4
+                  }
+                },
+                "feedback": "Le café est petit mais bon.",
+                "journal": "Café pris en boulangerie."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-cafe",
+      "contexts": [
+        "city"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "daytime",
+          7,
+          22
+        ],
+        [
+          "add",
+          1.0,
+          [
+            "if",
+            [
+              "or",
+              [
+                "lt",
+                "$g.medium",
+                30
+              ],
+              [
+                "gt",
+                "$g.mental",
+                45
+              ]
+            ],
+            1.2,
+            0
+          ],
+          [
+            "if",
+            "$weather.rain",
+            1.2,
+            0
+          ]
+        ],
+        0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "VILLE · TERRASSE",
+            "title": "Une terrasse de café, quelques chaises libres",
+            "description": "Un peu d’ombre, des conversations à voix basse, un serveur qui lève la tête dans ta direction.",
+            "choices": [
+              {
+                "label": "Prendre une pause complète",
+                "detail": "S’asseoir, poser le sac, commander à boire.",
+                "meta": "pause · 25 min",
+                "action": "event_effect",
+                "minutes": 25,
+                "effort": 0,
+                "fx": {
+                  "sip": 250,
+                  "add": {
+                    "medium": 12,
+                    "mental": -8,
+                    "heat": -8,
+                    "urine": 5
+                  }
+                },
+                "feedback": "Assis à l’ombre, le corps et l’esprit se détendent.",
+                "journal": "Pause à une terrasse de café."
+              },
+              {
+                "label": "Boire quelque chose au comptoir",
+                "detail": "Une boisson rapide, debout.",
+                "meta": "boire · 6 min",
+                "action": "event_effect",
+                "minutes": 6,
+                "effort": 0,
+                "fx": {
+                  "sip": 300,
+                  "add": {
+                    "mental": -2
+                  }
+                },
+                "feedback": "Une boisson fraîche avalée en quelques minutes.",
+                "journal": "Boisson prise au comptoir."
+              },
+              {
+                "label": "Continuer sans s’arrêter",
+                "detail": "Ne pas perdre le rythme.",
+                "meta": "aucun effet · 1 min",
+                "action": "event_effect",
+                "minutes": 1,
+                "effort": 0,
+                "fx": {},
+                "feedback": "Tu poursuis ton chemin.",
+                "journal": "Terrasse ignorée."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-crossing",
+      "contexts": [
+        "city"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": 1.3,
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "VILLE · CIRCULATION",
+            "title": "Un carrefour très fréquenté",
+            "description": "Voitures, scooters, bus : le flot ne s’arrête presque jamais. Le piéton ne passe que quand le feu l’y autorise.",
+            "choices": [
+              {
+                "label": "Attendre le feu vert piéton",
+                "detail": "Patienter, sans prendre de risque.",
+                "meta": "attente · 3 min",
+                "action": "event_effect",
+                "minutes": 3,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Le feu passe au vert : tu traverses sans histoire.",
+                "journal": "Traversée d’un carrefour au feu piéton."
+              },
+              {
+                "label": "Traverser entre deux voitures",
+                "detail": "Gagner trois minutes au risque d’un accident.",
+                "meta": "risqué · 1 min",
+                "action": "event_effect",
+                "minutes": 1,
+                "effort": 4,
+                "risk": 0.06,
+                "dangerous": true,
+                "fx": {
+                  "add": {
+                    "mental": 3
+                  }
+                },
+                "feedback": "Un coup de klaxon, et tu es de l’autre côté.",
+                "journal": "Traversée risquée en pleine circulation.",
+                "walk": 1
+              },
+              {
+                "label": "Passer par le souterrain ou la passerelle",
+                "detail": "Un petit détour, mais en sécurité.",
+                "meta": "détour · 10 min",
+                "action": "event_effect",
+                "minutes": 10,
+                "effort": 6,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Le passage souterrain t’évite le trafic.",
+                "journal": "Traversée par un souterrain.",
+                "walk": 0.5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-toilets",
+      "contexts": [
+        "city"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "or",
+          [
+            "gt",
+            "$g.urine",
+            38
+          ],
+          [
+            "gt",
+            "$g.stool",
+            33
+          ]
+        ],
+        3.5,
+        0.3
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {
+              "g.stool": {
+                "op": "lte",
+                "value": 33
+              }
+            }
+          ],
+          "event": {
+            "tag": "VILLE · BESOINS",
+            "title": "Des toilettes publiques",
+            "description": "Une cabine publique, gratuite, à l’ombre d’un platane.",
+            "choices": [
+              {
+                "label": "Utiliser les toilettes",
+                "detail": "Une pause rapide, pour repartir l’esprit libre.",
+                "meta": "pause · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "relieve": [
+                    "urine",
+                    "stool"
+                  ],
+                  "add": {
+                    "mental": -2
+                  }
+                },
+                "feedback": "Soulagement : le corps est plus léger.",
+                "journal": "Passage aux toilettes publiques."
+              },
+              {
+                "label": "Se laver les mains et le visage",
+                "detail": "Rafraîchir un peu le visage, sans plus.",
+                "meta": "pause · 4 min",
+                "action": "event_effect",
+                "minutes": 4,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "heat": -5,
+                    "mental": -1
+                  }
+                },
+                "feedback": "L’eau fraîche réveille un peu.",
+                "journal": "Visage rafraîchi."
+              },
+              {
+                "label": "Poursuivre sans s’arrêter",
+                "detail": "Reporter à plus tard.",
+                "meta": "aucun effet · 1 min",
+                "action": "event_effect",
+                "minutes": 1,
+                "effort": 0,
+                "fx": {},
+                "feedback": "Tu poursuis ton chemin.",
+                "journal": "Toilettes ignorées."
+              }
+            ]
+          }
+        },
+        {
+          "whenAny": [
+            {
+              "g.stool": {
+                "op": "gt",
+                "value": 33
+              }
+            }
+          ],
+          "event": {
+            "tag": "VILLE · BESOINS",
+            "title": "Des toilettes publiques",
+            "description": "Une cabine propre à côté du parc. En ville, les buissons ne sont pas une option : c’est le bon moment.",
+            "choices": [
+              {
+                "label": "Utiliser les toilettes",
+                "detail": "Une pause rapide, pour repartir l’esprit libre.",
+                "meta": "pause · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "relieve": [
+                    "urine",
+                    "stool"
+                  ],
+                  "add": {
+                    "mental": -2
+                  }
+                },
+                "feedback": "Soulagement : le corps est plus léger.",
+                "journal": "Passage aux toilettes publiques."
+              },
+              {
+                "label": "Se laver les mains et le visage",
+                "detail": "Rafraîchir un peu le visage, sans plus.",
+                "meta": "pause · 4 min",
+                "action": "event_effect",
+                "minutes": 4,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "heat": -5,
+                    "mental": -1
+                  }
+                },
+                "feedback": "L’eau fraîche réveille un peu.",
+                "journal": "Visage rafraîchi."
+              },
+              {
+                "label": "Poursuivre sans s’arrêter",
+                "detail": "Reporter à plus tard.",
+                "meta": "aucun effet · 1 min",
+                "action": "event_effect",
+                "minutes": 1,
+                "effort": 0,
+                "fx": {},
+                "feedback": "Tu poursuis ton chemin.",
+                "journal": "Toilettes ignorées."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-market",
+      "contexts": [
+        "city"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "daytime",
+          7,
+          13.5
+        ],
+        1.0,
+        0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "VILLE · MARCHÉ",
+            "title": "Un marché occupe toute la place",
+            "description": "Étals de fruits, de fromages, de fleurs. La foule avance au pas, et les marchands interpellent les passants.",
+            "choices": [
+              {
+                "label": "Flâner et acheter des fruits",
+                "detail": "Quelques minutes de lenteur, et un vrai en-cas.",
+                "meta": "achat · 15 min",
+                "action": "event_effect",
+                "minutes": 15,
+                "effort": 2,
+                "fx": {
+                  "add": {
+                    "satiety": 14,
+                    "hydration": 6,
+                    "mental": -6
+                  }
+                },
+                "feedback": "Les abricots sont mûrs à point. La foule te ralentit, mais tant mieux.",
+                "journal": "Fruits achetés au marché.",
+                "walk": 0.3
+              },
+              {
+                "label": "Remplir les gourdes au stand de boissons",
+                "detail": "Demander gentiment un coup de main.",
+                "meta": "eau · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "fill": 1000,
+                  "add": {
+                    "mental": -1
+                  }
+                },
+                "feedback": "Un marchand remplit tes gourdes à son robinet.",
+                "journal": "Gourdes remplies au marché."
+              },
+              {
+                "label": "Contourner la place par les rues voisines",
+                "detail": "Éviter la foule.",
+                "meta": "détour · 12 min",
+                "action": "event_effect",
+                "minutes": 12,
+                "effort": 8,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "Le contournement évite la foule mais coûte du temps.",
+                "journal": "Contournement d’un marché.",
+                "walk": 0.5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-directions",
+      "contexts": [
+        "city"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": 0.8,
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "VILLE · RENCONTRE",
+            "title": "Un passant te demande son chemin",
+            "description": "Un couple de touristes te montre un plan froissé et te demande, dans un français hésitant, comment rejoindre le centre.",
+            "choices": [
+              {
+                "label": "Les aider à s’orienter",
+                "detail": "Prendre le temps de comprendre et d’expliquer.",
+                "meta": "échange · 6 min",
+                "action": "event_effect",
+                "minutes": 6,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -4
+                  }
+                },
+                "feedback": "Ils te remercient chaleureusement : rendre service fait du bien.",
+                "journal": "Aide à des touristes perdus."
+              },
+              {
+                "label": "Leur indiquer d’un geste et poursuivre",
+                "detail": "Un coup de main rapide.",
+                "meta": "échange · 2 min",
+                "action": "event_effect",
+                "minutes": 2,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -1
+                  }
+                },
+                "feedback": "Tu leur montres la direction du doigt et repars.",
+                "journal": "Indication rapide à des touristes."
+              },
+              {
+                "label": "Leur demander ce qu’il y a de bon à manger ici",
+                "detail": "Une conversation qui tourne court mais amusante.",
+                "meta": "échange · 8 min",
+                "action": "event_effect",
+                "minutes": 8,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -3
+                  }
+                },
+                "feedback": "Vous échangez deux ou trois sourires sans vraiment vous comprendre.",
+                "journal": "Conversation avec des touristes.",
+                "roll": {
+                  "p": 0.4,
+                  "fx": {
+                    "add": {
+                      "satiety": 8,
+                      "hydration": 6,
+                      "mental": -5
+                    }
+                  },
+                  "feedback": "Ils te tendent des biscuits et une bouteille d’eau en retour."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-roadworks",
+      "contexts": [
+        "city"
+      ],
+      "triggers": [
+        "encounter"
+      ],
+      "weight": 0.7,
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "VILLE · TRAVAUX",
+            "title": "Le trottoir est barré par un chantier",
+            "description": "Des barrières orange, une pelleteuse et un panneau « piétons : changez de trottoir ». Le passage de l’autre côté n’est pas évident.",
+            "choices": [
+              {
+                "label": "Changer de trottoir comme indiqué",
+                "detail": "Respecter la déviation proposée.",
+                "meta": "détour · 10 min",
+                "action": "event_effect",
+                "minutes": 10,
+                "effort": 6,
+                "fx": {
+                  "add": {
+                    "mental": 1
+                  }
+                },
+                "feedback": "La déviation est bien indiquée mais longue.",
+                "journal": "Déviation piétonne autour d’un chantier.",
+                "walk": 0.5
+              },
+              {
+                "label": "Se faufiler entre les barrières",
+                "detail": "Le plus court, mais interdit et peu sûr.",
+                "meta": "risqué · 3 min",
+                "action": "event_effect",
+                "minutes": 3,
+                "effort": 3,
+                "risk": 0.03,
+                "dangerous": true,
+                "fx": {
+                  "add": {
+                    "mental": 2
+                  }
+                },
+                "feedback": "Un ouvrier te lance un regard noir.",
+                "journal": "Passage forcé près d’un chantier.",
+                "walk": 1
+              },
+              {
+                "label": "Demander à un ouvrier s’il existe un passage",
+                "detail": "Gagner du temps grâce à son avis.",
+                "meta": "échange · 5 min",
+                "action": "event_effect",
+                "minutes": 5,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -2
+                  }
+                },
+                "feedback": "Il te montre une ruelle qui évite complètement le chantier.",
+                "journal": "Passage trouvé grâce à un ouvrier."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-pharmacy",
+      "contexts": [
+        "city"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "daytime",
+            8.5,
+            19.5
+          ],
+          [
+            "or",
+            [
+              "lt",
+              "$g.global",
+              65
+            ],
+            [
+              "gt",
+              "$g.mental",
+              40
+            ]
+          ]
+        ],
+        0.9,
+        0.2
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "VILLE · SOINS",
+            "title": "Une pharmacie, croix verte allumée",
+            "description": "Un petit commerce de quartier, avec des étagères pleines de pansements, de crème solaire et de sels de réhydratation.",
+            "choices": [
+              {
+                "label": "Acheter des sels de réhydratation",
+                "detail": "Un sachet dans une gourde pour reprendre des forces.",
+                "meta": "achat · 10 min",
+                "action": "event_effect",
+                "minutes": 10,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "hydration": 12,
+                    "global": 4,
+                    "mental": -2
+                  }
+                },
+                "feedback": "Le goût est discutable, mais l’effet se fait sentir.",
+                "journal": "Sels de réhydratation achetés en pharmacie."
+              },
+              {
+                "label": "Acheter pansements et crème pour les pieds",
+                "detail": "Anticiper les frottements.",
+                "meta": "achat · 10 min",
+                "action": "event_effect",
+                "minutes": 10,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -4,
+                    "short": 3,
+                    "global": 2
+                  }
+                },
+                "feedback": "Les pieds sont rassurés, et toi aussi.",
+                "journal": "Soins achetés en pharmacie."
+              },
+              {
+                "label": "Seulement regarder et repartir",
+                "detail": "Rien d’urgent.",
+                "meta": "aucun effet · 3 min",
+                "action": "event_effect",
+                "minutes": 3,
+                "effort": 0,
+                "fx": {},
+                "feedback": "Tu repars les mains vides.",
+                "journal": "Pharmacie ignorée."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c-busker",
+      "contexts": [
+        "city"
+      ],
+      "triggers": [
+        "hourly",
+        "encounter"
+      ],
+      "weight": [
+        "if",
+        [
+          "daytime",
+          9,
+          21
+        ],
+        [
+          "add",
+          0.7,
+          [
+            "if",
+            [
+              "gt",
+              "$g.mental",
+              40
+            ],
+            0.8,
+            0
+          ]
+        ],
+        0
+      ],
+      "variants": [
+        {
+          "whenAny": [
+            {}
+          ],
+          "event": {
+            "tag": "VILLE · AMBIANCE",
+            "title": "Un musicien joue sous une arcade",
+            "description": "Un accordéon, quelques notes qui rebondissent sur les pierres. Quelques passants s’arrêtent, d’autres hâtent le pas.",
+            "choices": [
+              {
+                "label": "Écouter un morceau en entier",
+                "detail": "Dix minutes sans rien d’autre à faire.",
+                "meta": "pause · 10 min",
+                "action": "event_effect",
+                "minutes": 10,
+                "effort": 0,
+                "fx": {
+                  "add": {
+                    "mental": -8,
+                    "medium": 3
+                  }
+                },
+                "feedback": "La musique te détend complètement.",
+                "journal": "Pause musicale en ville."
+              },
+              {
+                "label": "Glisser une pièce et passer",
+                "detail": "Un petit merci en passant.",
+                "meta": "arrêt · 2 min",
+                "action": "event_effect",
+                "minutes": 2,
+                "effort": 1,
+                "fx": {
+                  "add": {
+                    "mental": -2
+                  }
+                },
+                "feedback": "Le musicien te fait un clin d’œil.",
+                "journal": "Pièce donnée à un musicien.",
+                "walk": 1
+              },
+              {
+                "label": "Ne pas s’arrêter",
+                "detail": "Le temps presse.",
+                "meta": "aucun effet · 1 min",
+                "action": "event_effect",
+                "minutes": 1,
+                "effort": 0,
+                "fx": {},
+                "feedback": "Tu passes sans t’attarder.",
+                "journal": "Musicien ignoré."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

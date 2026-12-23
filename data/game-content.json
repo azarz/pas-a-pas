@@ -1,0 +1,418 @@
+{
+  "schemaVersion": 1,
+  "description": "Données éditoriales et d'équilibrage du jeu : démo, équipement et paramètres du jeu libre.",
+  "demoRoute": [
+    {
+      "id": "bedous",
+      "name": "Bedous",
+      "short": "Bedous",
+      "altitude": 410,
+      "km": 0,
+      "day": 1,
+      "forest": false,
+      "shelter": 0.55,
+      "exposure": "village",
+      "description": "Le départ se fait au cœur de la vallée d’Aspe."
+    },
+    {
+      "id": "poey",
+      "name": "Flanc de la colline de Poey",
+      "short": "Poey",
+      "altitude": 700,
+      "km": 2.4,
+      "day": 1,
+      "forest": true,
+      "shelter": 0.7,
+      "exposure": "mixed",
+      "description": "Le chemin s’élève au-dessus des pâturages et rejoint la forêt."
+    },
+    {
+      "id": "bergout",
+      "name": "Soum de Bergout",
+      "short": "Bergout",
+      "altitude": 1330,
+      "km": 6,
+      "day": 1,
+      "forest": false,
+      "shelter": 0.15,
+      "exposure": "sun",
+      "description": "Le relief s’ouvre sur les crêtes et les vallées voisines."
+    },
+    {
+      "id": "bergout-hut",
+      "name": "Cabane de Bergout",
+      "short": "Cabane Bergout",
+      "altitude": 1280,
+      "km": 6.1,
+      "day": 1,
+      "forest": false,
+      "shelter": 0.9,
+      "exposure": "wind",
+      "description": "Un abri rustique près du Soum de Bergout. Pas de source fiable à proximité."
+    },
+    {
+      "id": "lourtica",
+      "name": "Piste forestière des Lourtica",
+      "short": "Lourtica",
+      "altitude": 1160,
+      "km": 9.5,
+      "day": 2,
+      "forest": true,
+      "shelter": 0.85,
+      "exposure": "shade",
+      "description": "La piste s’enfonce dans une forêt fraîche et ombragée."
+    },
+    {
+      "id": "water-line",
+      "name": "Petit tuyau sous le chemin",
+      "short": "Source",
+      "altitude": 1370,
+      "km": 12.2,
+      "day": 2,
+      "forest": true,
+      "shelter": 0.8,
+      "exposure": "shade",
+      "description": "Un petit tuyau de captage permet parfois de refaire les réserves."
+    },
+    {
+      "id": "hourquet",
+      "name": "Cabane de Hourquet",
+      "short": "Hourquet",
+      "altitude": 1470,
+      "km": 14,
+      "day": 2,
+      "forest": false,
+      "shelter": 0.95,
+      "exposure": "wind",
+      "description": "La cabane est entourée de montagnes et constitue un bon point de bivouac."
+    },
+    {
+      "id": "aydius",
+      "name": "Aydius",
+      "short": "Aydius",
+      "altitude": 740,
+      "km": 24.2,
+      "day": 3,
+      "forest": true,
+      "shelter": 0.65,
+      "exposure": "mixed",
+      "description": "Le village permet de souffler avant le dernier tronçon de retour."
+    },
+    {
+      "id": "finish",
+      "name": "Bedous · arrivée",
+      "short": "Bedous",
+      "altitude": 410,
+      "km": 29.6,
+      "day": 3,
+      "forest": false,
+      "shelter": 0.9,
+      "exposure": "village",
+      "description": "La boucle rejoint le point de départ dans la vallée d’Aspe."
+    }
+  ],
+  "demoProfileDays": {
+    "1": {
+      "labels": [
+        "Bedous",
+        "Poey",
+        "Bergout"
+      ],
+      "alt": [
+        410,
+        700,
+        1330
+      ],
+      "up": 810,
+      "down": 0,
+      "length": 6
+    },
+    "2": {
+      "labels": [
+        "Bergout",
+        "Lourtica",
+        "Source",
+        "Hourquet"
+      ],
+      "alt": [
+        1280,
+        1160,
+        1370,
+        1470
+      ],
+      "up": 570,
+      "down": 380,
+      "length": 8
+    },
+    "3": {
+      "labels": [
+        "Hourquet",
+        "Aydius",
+        "Bedous"
+      ],
+      "alt": [
+        1470,
+        740,
+        410
+      ],
+      "up": 420,
+      "down": 1450,
+      "length": 15.6
+    }
+  },
+  "packs": {
+    "light": {
+      "name": "Minimaliste",
+      "capacity": 38,
+      "targetWeight": 8.4,
+      "water": 1000,
+      "food": 3,
+      "extras": 0.25
+    },
+    "balanced": {
+      "name": "Polyvalent",
+      "capacity": 48,
+      "targetWeight": 11.8,
+      "water": 2000,
+      "food": 5,
+      "extras": 1.45
+    },
+    "comfort": {
+      "name": "Confort",
+      "capacity": 55,
+      "targetWeight": 15.6,
+      "water": 3000,
+      "food": 7,
+      "extras": 4.35
+    }
+  },
+  "slotLabels": {
+    "quick": "Vêtement · immédiat",
+    "side": "Poche latérale · rapide",
+    "top": "Haut du sac · facile",
+    "main": "Compartiment · lent"
+  },
+  "baseItems": [
+    {
+      "id": "shelter",
+      "name": "Tente 2 places",
+      "category": "Abri",
+      "weight": 1.35,
+      "volume": 5.8,
+      "slot": "main",
+      "icon": "⌂"
+    },
+    {
+      "id": "sleeping",
+      "name": "Sac de couchage",
+      "category": "Bivouac",
+      "weight": 1.05,
+      "volume": 7.5,
+      "slot": "main",
+      "icon": "▰"
+    },
+    {
+      "id": "mat",
+      "name": "Matelas isolant",
+      "category": "Bivouac",
+      "weight": 0.42,
+      "volume": 3.8,
+      "slot": "main",
+      "icon": "▱"
+    },
+    {
+      "id": "jacket",
+      "name": "Veste isolante",
+      "category": "Vêtement",
+      "weight": 0.42,
+      "volume": 1.8,
+      "slot": "top",
+      "icon": "◇"
+    },
+    {
+      "id": "rain",
+      "name": "Veste imperméable",
+      "category": "Vêtement",
+      "weight": 0.31,
+      "volume": 1.2,
+      "slot": "top",
+      "icon": "⌁"
+    },
+    {
+      "id": "firstaid",
+      "name": "Trousse de secours",
+      "category": "Sécurité",
+      "weight": 0.27,
+      "volume": 0.9,
+      "slot": "top",
+      "icon": "+"
+    },
+    {
+      "id": "lamp",
+      "name": "Lampe frontale",
+      "category": "Sécurité",
+      "weight": 0.11,
+      "volume": 0.4,
+      "slot": "side",
+      "icon": "◉"
+    },
+    {
+      "id": "map",
+      "name": "Carte et boussole",
+      "category": "Orientation",
+      "weight": 0.13,
+      "volume": 0.3,
+      "slot": "quick",
+      "icon": "⌖"
+    },
+    {
+      "id": "poles",
+      "name": "Bâtons de marche",
+      "category": "Équipement",
+      "weight": 0.44,
+      "volume": 1.1,
+      "slot": "side",
+      "icon": "╱"
+    },
+    {
+      "id": "hygiene",
+      "name": "Trousse de toilette",
+      "category": "Hygiène",
+      "weight": 0.25,
+      "volume": 0.8,
+      "slot": "main",
+      "icon": "▣"
+    }
+  ],
+  "procedural": {
+    "nodeIds": [
+      "bedous",
+      "poey",
+      "bergout",
+      "bergout-hut",
+      "lourtica",
+      "water-line",
+      "hourquet",
+      "aydius"
+    ],
+    "moods": [
+      "sentiers calmes",
+      "terrain exigeant",
+      "météo changeante",
+      "rencontres pastorales",
+      "itinéraire contrarié"
+    ],
+    "hazards": {
+      "poey": [
+        {
+          "value": "hunting",
+          "weight": 1.1
+        },
+        {
+          "value": "badTrail",
+          "weight": 1.8
+        },
+        {
+          "value": "washout",
+          "weight": 1.25
+        },
+        {
+          "value": "herd",
+          "weight": 1.1
+        },
+        {
+          "value": "none",
+          "weight": 2.2
+        }
+      ],
+      "bergout": [
+        {
+          "value": "crosswind",
+          "weight": 1.5
+        },
+        {
+          "value": "looseRock",
+          "weight": 1.2
+        },
+        {
+          "value": "flock",
+          "weight": 1.1
+        },
+        {
+          "value": "none",
+          "weight": 2.0
+        }
+      ],
+      "lourtica": [
+        {
+          "value": "bridge",
+          "weight": 0.8
+        },
+        {
+          "value": "railing",
+          "weight": 1.1
+        },
+        {
+          "value": "fallenTree",
+          "weight": 1.5
+        },
+        {
+          "value": "mud",
+          "weight": 2.0
+        },
+        {
+          "value": "none",
+          "weight": 2.4
+        }
+      ],
+      "waterLine": [
+        {
+          "value": "normal",
+          "weight": 3
+        },
+        {
+          "value": "weak",
+          "weight": 2
+        },
+        {
+          "value": "dry",
+          "weight": 1
+        }
+      ],
+      "hourquetReservoir": [
+        {
+          "value": "full",
+          "weight": 3
+        },
+        {
+          "value": "low",
+          "weight": 1
+        }
+      ],
+      "hourquetOccupancy": [
+        "quiet",
+        "quiet",
+        "occupied"
+      ],
+      "aydiusFountain": [
+        {
+          "value": "working",
+          "weight": 4
+        },
+        {
+          "value": "dry",
+          "weight": 1
+        }
+      ],
+      "aydiusWorks": [
+        "none",
+        "none",
+        "roadworks"
+      ]
+    }
+  },
+  "freePlay": {
+    "initialMarginKm": 7,
+    "prefetchDistanceM": 3000
+  }
+}
