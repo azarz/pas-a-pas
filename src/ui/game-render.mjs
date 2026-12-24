@@ -11,6 +11,7 @@ import { findItem, inventoryStats } from '../game/inventory.mjs';
 import { activateChoice, planWalk } from '../game/walking.mjs';
 import { OPTION_COLORS, renderMap, setMapHover, setNetworkOptions } from '../map/network-map.mjs';
 import { renderProfile } from './inventory.mjs';
+import { renderLandscape } from './landscape.mjs';
 
 function renderChoices(event) {
   const box = $('#choices');
@@ -58,7 +59,7 @@ function renderChoices(event) {
 
 function renderAll() {
   if (!appState.game) return;
-  renderHeader(); renderMap(); renderProfile(); renderEvent(); renderVitals(); renderInventorySummary(); renderJournal();
+  renderHeader(); renderMap(); renderProfile(); renderEvent(); renderVitals(); renderInventorySummary(); renderJournal(); renderLandscape();
 }
 
 function renderHeader() {
