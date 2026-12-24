@@ -6,5 +6,6 @@
 module.exports = Object.freeze({
   events: require('../../data/events.json'),
   gameContent: require('../../data/game-content.json'),
+  statusEffects: require('../../data/status-effects.json').statuses,
   places: require('../../data/places.json').places || []
 });

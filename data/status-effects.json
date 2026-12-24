@@ -1,0 +1,169 @@
+{
+  "statuses": [
+    {
+      "id": "blessure",
+      "icon": "✚",
+      "source": "injury",
+      "levels": [
+        {
+          "label": "Blessure légère",
+          "description": "Cheville tordue.",
+          "modifiers": {
+            "effort": 1.15,
+            "walkTime": 1,
+            "vulnerability": 0.12,
+            "perHour": {
+              "mental": 0.5
+            }
+          }
+        },
+        {
+          "label": "Blessure sérieuse",
+          "description": "Genou douloureux.",
+          "modifiers": {
+            "effort": 1.3,
+            "walkTime": 1.15,
+            "vulnerability": 0.24,
+            "perHour": {
+              "mental": 1.0
+            }
+          }
+        },
+        {
+          "label": "Blessure grave",
+          "description": "Chaque pas fait mal.",
+          "modifiers": {
+            "effort": 1.45,
+            "walkTime": 1.3,
+            "vulnerability": 0.36,
+            "perHour": {
+              "mental": 1.5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pied_abime",
+      "icon": "◒",
+      "label": "Pied abîmé",
+      "description": "Une ampoule à vif.",
+      "modifiers": {
+        "walkTime": 1.2,
+        "vulnerability": 0.06,
+        "perHour": {
+          "mental": 0.6
+        }
+      },
+      "trigger": {
+        "gauge": "medium",
+        "below": 8,
+        "chancePerHour": 0.12
+      },
+      "recovery": {
+        "nights": 2
+      }
+    },
+    {
+      "id": "malade",
+      "icon": "✱",
+      "label": "Malade",
+      "description": "Ventre noué, frissons.",
+      "modifiers": {
+        "effort": 1.25,
+        "walkTime": 1.1,
+        "perHour": {
+          "hydration": -2,
+          "stool": 4,
+          "mental": 0.5
+        }
+      },
+      "trigger": {
+        "gauge": "cold",
+        "above": 65,
+        "chancePerHour": 0.1
+      },
+      "recovery": {
+        "hours": 30,
+        "nights": 2
+      }
+    },
+    {
+      "id": "crampes",
+      "icon": "≋",
+      "label": "Crampes",
+      "description": "Les mollets se raidissent.",
+      "modifiers": {
+        "walkTime": 1.15,
+        "vulnerability": 0.08
+      },
+      "trigger": {
+        "gauge": "hydration",
+        "below": 30,
+        "chancePerHour": 0.2
+      },
+      "recovery": {
+        "hours": 4,
+        "nights": 1
+      }
+    },
+    {
+      "id": "fringale",
+      "icon": "◇",
+      "label": "Fringale",
+      "description": "Jambes en coton.",
+      "modifiers": {
+        "effort": 1.15,
+        "vulnerability": 0.06,
+        "perHour": {
+          "short": -2
+        }
+      },
+      "trigger": {
+        "gauge": "satiety",
+        "below": 18
+      },
+      "until": {
+        "above": 35
+      }
+    },
+    {
+      "id": "engourdi",
+      "icon": "❄",
+      "label": "Engourdi",
+      "description": "Doigts gourds, appuis hésitants.",
+      "modifiers": {
+        "vulnerability": 0.1,
+        "walkTime": 1.1
+      },
+      "trigger": {
+        "gauge": "cold",
+        "above": 60
+      },
+      "until": {
+        "below": 45
+      }
+    },
+    {
+      "id": "coup_de_chaud",
+      "icon": "☀",
+      "label": "Coup de chaud",
+      "description": "La tête tourne.",
+      "modifiers": {
+        "effort": 1.15,
+        "vulnerability": 0.08,
+        "perHour": {
+          "hydration": -1.5,
+          "mental": 1
+        }
+      },
+      "trigger": {
+        "gauge": "heat",
+        "above": 75
+      },
+      "until": {
+        "below": 55
+      }
+    }
+  ]
+}

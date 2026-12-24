@@ -8,11 +8,14 @@ import { random } from '../core/random.mjs';
 import { endGame } from './actions.mjs';
 import { absoluteHour, clockString, currentNode, dayNumber, maxGlobal } from './context.mjs';
 import { maybeQueueHourlyEvent } from './event-effects.mjs';
+import { sleepStatuses, statusModifiers, updateStatuses } from './status.mjs';
 import { inventoryStats } from './inventory.mjs';
 import { showToast } from '../ui/inventory.mjs';
 
 function advanceTime(minutes, effort = 0, style = 'walk', modifiers = {}) {
   if (!minutes || minutes < 0) minutes = 0;
+  const status = statusModifiers();
+  if (style === 'walk' || style === 'hard') minutes = Math.round(minutes * status.walkTime);
   const beforeHour = absoluteHour();
   const hours = minutes / 60;
   const weather = appState.game.weather;
@@ -23,8 +26,7 @@ function advanceTime(minutes, effort = 0, style = 'walk', modifiers = {}) {
   const dehydrationEffort = appState.game.hydration < 25 ? 1.8 : appState.game.hydration < 45 ? 1.35 : 1;
   const hungerEffort = appState.game.satiety < 20 ? 1.5 : appState.game.satiety < 40 ? 1.2 : 1;
   const mentalEffort = appState.game.mental > 78 ? 1.3 : appState.game.mental > 55 ? 1.12 : 1;
-  const injuryEffort = 1 + 0.15 * (appState.game.injury || 0);
-  const effectiveEffort = effort * heatEffort * dehydrationEffort * hungerEffort * mentalEffort * injuryEffort;
+  const effectiveEffort = effort * heatEffort * dehydrationEffort * hungerEffort * mentalEffort * status.effort;
   const moveFactor = style === 'rest' || style === 'shelter' || style === 'camp' ? 0 : style === 'hard' ? 1.3 : 1;
   // L'endurance globale baisse avec le temps, même pendant une action peu intense.
   const globalLoss = hours * (0.75 + effectiveEffort * 0.055 + loadPenalty * 0.32 * moveFactor);
@@ -42,7 +44,7 @@ function advanceTime(minutes, effort = 0, style = 'walk', modifiers = {}) {
   const sweat = Math.max(0, effort * (appState.game.heat > 30 ? 0.12 : 0.07)) + solarLoad * 0.55;
   const heatStress = appState.game.heat > 55 ? 1.5 : 1;
   appState.game.hydration = clamp(appState.game.hydration - hours * (1.0 + sweat + (weather.heat || 0) * 0.08) * heatStress);
-  appState.game.mental = clamp(appState.game.mental + hours * (1.15 + effectiveEffort * 0.018 + 0.5 * (appState.game.injury || 0)) + (modifiers.disappointment || 0));
+  appState.game.mental = clamp(appState.game.mental + hours * (1.15 + effectiveEffort * 0.018) + (modifiers.disappointment || 0));
   appState.game.urine = clamp(appState.game.urine + hours * (0.75 + Math.max(0, 40 - appState.game.hydration) * 0.02));
   appState.game.stool = clamp(appState.game.stool + hours * (0.36 + Math.max(0, 50 - appState.game.satiety) * 0.01));
 
@@ -74,7 +76,10 @@ function advanceTime(minutes, effort = 0, style = 'walk', modifiers = {}) {
   if (appState.game.heat > 92) appState.game.global = clamp(appState.game.global - hours * 3);
   if (appState.game.cold > 72) { appState.game.global = clamp(appState.game.global - hours * 2); appState.game.short = clamp(appState.game.short - hours * 1.5); }
   if (style !== 'hard' && style !== 'walk') appState.game.short = clamp(appState.game.short + hours * 6);
+  const limits = { global: maxGlobal(), medium: 60, short: 35 };
+  for (const [gauge, delta] of Object.entries(status.perHour)) appState.game[gauge] = clamp(appState.game[gauge] + delta * hours, 0, limits[gauge] ?? 100);
   appState.game.elapsedMinutes += minutes;
+  updateStatuses(hours);
   if (modifiers.suppressHourly) {
     appState.game.lastHourEvent = absoluteHour();
     appState.game.hourEventQueued = false;
@@ -83,7 +88,7 @@ function advanceTime(minutes, effort = 0, style = 'walk', modifiers = {}) {
     maybeQueueHourlyEvent(beforeHour);
   }
   checkCriticalDeadlines();
-  return { effectiveEffort, globalLoss };
+  return { effectiveEffort, globalLoss, minutes };
 }
 
 function checkCriticalDeadlines() {
@@ -124,6 +129,7 @@ function sleepNight(sheltered) {
     appState.game.global = Math.min(appState.game.global, maxGlobal());
   }
   appState.game.injury = Math.max(0, (appState.game.injury || 0) - 1);
+  sleepStatuses(sheltered);
   appState.game.campedToday = true;
   appState.game.hourEventQueued = false;
   appState.game.queuedHourlyEvent = null;

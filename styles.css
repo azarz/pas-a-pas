@@ -290,3 +290,11 @@
 .landscape-view p{margin:0}
 .route-panel.show-landscape .landscape-view{display:flex}
 .route-panel.show-landscape .map-wrap{display:none}
+
+/* Effets de statut */
+.status-effects{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.status-effects:empty{display:none}
+.status-effect{display:flex;gap:8px;padding:6px 8px;background:#faf0e7;border-left:2px solid var(--rust);color:#8a4f31}
+.status-effect strong{display:block;font-size:10px}
+.status-effect small{display:block;font-size:9px;line-height:1.4;margin-top:2px}
+.status-effect[data-status="blessure"]{background:#f9ecea;border-color:var(--red);color:#98433a}

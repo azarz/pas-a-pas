@@ -77,3 +77,11 @@ npm test
 ```
 
 Pour les modifications qui touchent un écran ou une mécanique en partie, compléter avec les tests jsdom (`npm run test:dom`).
+
+## Effets de statut (`data/status-effects.json`)
+
+- `modifiers` : `effort` et `walkTime` (multiplicateurs), `vulnerability` (ajout au risque d’accident), `perHour` (variation de jauges par heure éveillée).
+- `trigger` : `{ gauge, above | below }`. Sans `chancePerHour`, l’effet dure tant que le seuil est franchi, ou jusqu’à `until` s’il est précisé. Avec `chancePerHour`, il est tiré au sort puis suit `recovery`.
+- `recovery` : `hours` (heures éveillées) et/ou `nights` (nuits à l’abri) ; le premier terme atteint guérit.
+- `source` + `levels` : effet lu dans une valeur de la partie (la blessure, `game.injury`).
+- Dans un choix de `events.json` : `"status": [{ "id": "malade", "chance": 0.08 }]` pour subir, `"cure": [{ "id": "pied_abime" }]` pour soigner. Sans `chance`, l’effet est certain.

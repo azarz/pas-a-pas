@@ -32,7 +32,7 @@ function startGame(options = {}) {
     weather: initialWeather(season), weatherKey: '',
     journal: [], score: 0, activeEvent: null, pendingNode: true, pendingHour: false,
     lastHourEvent: 7, hydrationDeadline: null, coldDeadline: null, exhaustionDeadline: null,
-    injury: 0, campedToday: false, lastCampNode: null, bivouacSearched: false, routeComplete: false, ended: false, hourEventQueued: false,
+    injury: 0, statuses: {}, statusNews: [], campedToday: false, lastCampNode: null, bivouacSearched: false, routeComplete: false, ended: false, hourEventQueued: false,
     branchTaken: false, routeVariant: 'normal', wearingRain: false, wearingInsulation: false, nodeHazards: {}, eventSerial: 0, recentHourlyEvents: [], lastJournalAction: '', branchHistory: []
   };
   appState.game.procedural = generateProceduralRoute();

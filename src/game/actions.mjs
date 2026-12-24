@@ -17,6 +17,7 @@ import { applyMishap, rollMishap } from './incidents.mjs';
 import { consumeFood, consumeWater, fillWater, findItem, spendItemTime } from './inventory.mjs';
 import { advanceAlongPlan, networkFinished } from './network-plan.mjs';
 import { addJournal } from './session.mjs';
+import { applyChoiceStatuses, drainStatusNews, updateStatuses } from './status.mjs';
 import { advanceTime, sleepNight } from './time.mjs';
 import { applyWalk, captureVitals, ensureFreeCoverage, planWalk, walkSpeedOf } from './walking.mjs';
 import { renderAll } from '../ui/game-render.mjs';
@@ -75,7 +76,7 @@ function performChoice(choice) {
       const km = edges.reduce((sum, edge) => sum + edge.distance, 0) / 1000;
       const minutes = choice.minutes ?? Math.max(1, Math.round(edges.reduce((sum, edge) => sum + edge.distance / 1000 / (3.4 / edge.walkFactor) * 60, 0)));
       const effort = choice.effort ?? Math.max(0, Math.round(edges.reduce((sum, edge) => sum + edge.distance / 1000 * edge.effort, 0)));
-      advanceTime(minutes, effort, 'walk');
+      const spent = advanceTime(minutes, effort, 'walk').minutes;
       appState.game.totalKm += km;
       appState.game.network.distanceKm += km;
       const visitedBefore = new Set(appState.game.network.visitedEdgeIds);
@@ -89,7 +90,7 @@ function performChoice(choice) {
       if (networkFinished()) appState.game.activeEvent = makeArrivalEvent();
       else appState.game.activeEvent = maybeEncounterEvent(minutes) || makeNetworkJunctionEvent();
       feedback = `Tu parcours ${edges.length} tronçon(s) BD TOPO (${fmt(km)} km) jusqu’au prochain carrefour. ${to.edges.length} branchement(s) à l’arrivée.`;
-      journalText = `${edges.length} tronçon(s) · ${fmt(km)} km · ${minutes} min · ${TrailNetwork.getSource()}.`;
+      journalText = `${edges.length} tronçon(s) · ${fmt(km)} km · ${spent} min · ${TrailNetwork.getSource()}.`;
       if (progress.skipped.length) {
         const names = progress.skipped.map(waypoint => waypoint.name).join(', ');
         feedback += ` Tu rejoins l’itinéraire prévu en évitant : ${names}.`;
@@ -342,6 +343,7 @@ function performChoice(choice) {
       }
     }
   }
+  applyChoiceStatuses(choice.status, choice.cure);
   if (mishap) {
     const incident = applyMishap(mishap);
     feedback = `${incident} ${feedback}`.trim();
@@ -372,6 +374,9 @@ function performChoice(choice) {
   }
   if (appState.game.activeEvent?.type === 'arrival') appState.game.pendingNode = false;
   if (!appState.game.activeEvent) appState.game.activeEvent = makeNodeEvent();
+  updateStatuses();
+  const news = drainStatusNews();
+  if (news) { feedback = `${feedback} ${news}`; addJournal(clockString(), 'État du randonneur', news); }
   showFeedback(feedback, beforeVitals);
   renderAll();
 }

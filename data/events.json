@@ -608,7 +608,12 @@
                   }
                 },
                 "feedback": "Le pansement tient et la douleur retombe.",
-                "journal": "Soin d’une ampoule."
+                "journal": "Soin d’une ampoule.",
+                "cure": [
+                  {
+                    "id": "pied_abime"
+                  }
+                ]
               },
               {
                 "label": "Changer de chaussettes et aérer le pied",
@@ -624,7 +629,13 @@
                   }
                 },
                 "feedback": "Des chaussettes sèches soulagent nettement le pied.",
-                "journal": "Chaussettes changées, pied aéré."
+                "journal": "Chaussettes changées, pied aéré.",
+                "cure": [
+                  {
+                    "id": "pied_abime",
+                    "chance": 0.5
+                  }
+                ]
               },
               {
                 "label": "Serrer les dents et continuer",
@@ -641,7 +652,13 @@
                 },
                 "feedback": "Chaque pas rappelle l’ampoule. L’humeur s’en ressent.",
                 "journal": "Marche avec une ampoule.",
-                "walk": 0.9
+                "walk": 0.9,
+                "status": [
+                  {
+                    "id": "pied_abime",
+                    "chance": 0.6
+                  }
+                ]
               }
             ]
           }
@@ -672,7 +689,12 @@
                   }
                 },
                 "feedback": "Le pansement tient et la douleur retombe.",
-                "journal": "Soin d’une ampoule."
+                "journal": "Soin d’une ampoule.",
+                "cure": [
+                  {
+                    "id": "pied_abime"
+                  }
+                ]
               },
               {
                 "label": "Passer à la pharmacie",
@@ -706,7 +728,13 @@
                 },
                 "feedback": "Chaque pas rappelle l’ampoule. L’humeur s’en ressent.",
                 "journal": "Marche avec une ampoule.",
-                "walk": 0.9
+                "walk": 0.9,
+                "status": [
+                  {
+                    "id": "pied_abime",
+                    "chance": 0.6
+                  }
+                ]
               }
             ]
           }
@@ -754,7 +782,13 @@
                 "meta": "poids +120 g · 2 min",
                 "action": "take_found",
                 "minutes": 2,
-                "effort": 0
+                "effort": 0,
+                "status": [
+                  {
+                    "id": "malade",
+                    "chance": 0.1
+                  }
+                ]
               },
               {
                 "label": "Faire une pause et vérifier son sac",
@@ -1207,7 +1241,13 @@
                 "minutes": 20,
                 "effort": 29,
                 "risk": 0.12,
-                "dangerous": true
+                "dangerous": true,
+                "status": [
+                  {
+                    "id": "pied_abime",
+                    "chance": 0.15
+                  }
+                ]
               },
               {
                 "label": "Faire une pause avant le passage",
@@ -1247,7 +1287,13 @@
                 "minutes": 20,
                 "effort": 29,
                 "risk": 0.12,
-                "dangerous": true
+                "dangerous": true,
+                "status": [
+                  {
+                    "id": "pied_abime",
+                    "chance": 0.15
+                  }
+                ]
               },
               {
                 "label": "Faire une pause avant le passage",
@@ -1644,7 +1690,13 @@
                 },
                 "feedback": "Tu traverses d’un trait. Les chaussures sont détrempées.",
                 "journal": "Traversée directe d’un torrent.",
-                "walk": 1
+                "walk": 1,
+                "status": [
+                  {
+                    "id": "pied_abime",
+                    "chance": 0.25
+                  }
+                ]
               },
               {
                 "label": "Remonter le cours pour un passage plus facile",
@@ -1722,7 +1774,13 @@
                 },
                 "feedback": "Tu traverses d’un trait. Les chaussures sont détrempées.",
                 "journal": "Traversée directe d’un torrent.",
-                "walk": 1
+                "walk": 1,
+                "status": [
+                  {
+                    "id": "pied_abime",
+                    "chance": 0.25
+                  }
+                ]
               },
               {
                 "label": "Remonter le cours pour un passage plus facile",
@@ -4299,7 +4357,12 @@
                   }
                 },
                 "feedback": "Le goût est discutable, mais l’effet se fait sentir.",
-                "journal": "Sels de réhydratation achetés en pharmacie."
+                "journal": "Sels de réhydratation achetés en pharmacie.",
+                "cure": [
+                  {
+                    "id": "crampes"
+                  }
+                ]
               },
               {
                 "label": "Acheter pansements et crème pour les pieds",
@@ -4316,7 +4379,12 @@
                   }
                 },
                 "feedback": "Les pieds sont rassurés, et toi aussi.",
-                "journal": "Soins achetés en pharmacie."
+                "journal": "Soins achetés en pharmacie.",
+                "cure": [
+                  {
+                    "id": "pied_abime"
+                  }
+                ]
               },
               {
                 "label": "Seulement regarder et repartir",

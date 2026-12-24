@@ -7,6 +7,7 @@ import { clamp } from '../core/dom.mjs';
 import { random } from '../core/random.mjs';
 import { endGame } from './actions.mjs';
 import { isNight, maxGlobal } from './context.mjs';
+import { statusModifiers } from './status.mjs';
 import { advanceTime } from './time.mjs';
 
 const VULNERABILITY_FATAL = 0.62, VULNERABILITY_INJURY = 0.22, MAX_INJURY = 3;
@@ -20,7 +21,7 @@ function vulnerability() {
   v += 0.14 * ramp(appState.game.hydration, 35, 10);
   v += 0.18 * clamp((appState.game.mental - 60) / 35, 0, 1);
   v += 0.12 * clamp((Math.max(appState.game.heat, appState.game.cold) - 70) / 30, 0, 1);
-  v += 0.12 * (appState.game.injury || 0);
+  v += statusModifiers().vulnerability;
   if (isNight()) v += 0.08;
   return clamp(v, 0, 1);
 }

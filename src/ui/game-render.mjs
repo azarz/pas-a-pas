@@ -6,6 +6,7 @@ import { appState } from '../core/state.mjs';
 import { $, clamp, escapeHTML, fmt } from '../core/dom.mjs';
 import { clockString, currentNode, dayNumber, maxGlobal } from '../game/context.mjs';
 import { makeNodeEvent } from '../game/demo-events.mjs';
+import { activeStatuses, describeModifiers, updateStatuses } from '../game/status.mjs';
 import { injuryLabel, riskPreview } from '../game/incidents.mjs';
 import { findItem, inventoryStats } from '../game/inventory.mjs';
 import { activateChoice, planWalk } from '../game/walking.mjs';
@@ -59,6 +60,7 @@ function renderChoices(event) {
 
 function renderAll() {
   if (!appState.game) return;
+  if (!appState.game.ended) updateStatuses();
   renderHeader(); renderMap(); renderProfile(); renderEvent(); renderVitals(); renderInventorySummary(); renderJournal(); renderLandscape();
 }
 
@@ -137,6 +139,11 @@ function renderVitals() {
     $( `#${labelId}` ).textContent = key === 'global' || key === 'medium' || key === 'short' ? `${Math.round(value)} / ${max}` : `${Math.round(value)} %`;
     $(`#${barId}`).style.width = `${clamp((value / max) * 100)}%`;
   });
+  const list = activeStatuses();
+  $('#status-effects').innerHTML = list.map(status => {
+    const remaining = status.hours != null ? ` · encore ${Math.ceil(status.hours)} h au plus` : '';
+    return `<li class="status-effect" data-status="${escapeHTML(status.id)}"><span aria-hidden="true">${escapeHTML(status.icon)}</span><div><strong>${escapeHTML(status.label)}</strong><small>${escapeHTML(status.description)} ${escapeHTML(describeModifiers(status.modifiers))}${remaining}</small></div></li>`;
+  }).join('');
   const critical = $('#critical-note');
   const statuses = [];
   if (appState.game.global < 25) statuses.push('endurance basse');
