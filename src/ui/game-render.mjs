@@ -10,6 +10,7 @@ import { activeStatuses, describeModifiers, updateStatuses } from '../game/statu
 import { injuryLabel, riskPreview } from '../game/incidents.mjs';
 import { findItem, inventoryStats } from '../game/inventory.mjs';
 import { activateChoice, planWalk } from '../game/walking.mjs';
+import { pauseOptions, PAUSE_ACTIONS } from '../game/pause.mjs';
 import { OPTION_COLORS, renderMap, setMapHover, setNetworkOptions } from '../map/network-map.mjs';
 import { renderProfile } from './inventory.mjs';
 import { renderLandscape } from './landscape.mjs';
@@ -35,8 +36,23 @@ function renderChoices(event) {
     const walkNote = walkInfo?.edgeIds.length ? ` · avance de ${fmt(walkInfo.km)} km` : '';
     const routeNodes = choice.segmentNodeIds || (walkInfo?.edgeIds.length ? walkInfo.nodeIds : null);
     const routeEdges = choice.segmentEdgeIds || (walkInfo?.edgeIds.length ? walkInfo.edgeIds : null);
-    button.innerHTML = `<span class="choice-index">${num}</span><span class="choice-copy"><strong>${escapeHTML(choice.label)}${disabled ? ' · indisponible' : ''}</strong><small>${escapeHTML(choice.detail || '')}</small></span><span class="choice-cost">${escapeHTML(choice.meta || '')}${escapeHTML(walkNote)}${preview ? `<b class="choice-risk risk-${preview.tier}">${escapeHTML(preview.text)}</b>` : ''}</span>`;
-    button.addEventListener('click', () => activateChoice(choice));
+    const pauses = pauseOptions(choice, appState.game.short);
+    button.innerHTML = `<span class="choice-index">${num}</span><span class="choice-copy"><strong>${escapeHTML(choice.label)}${disabled ? ' · indisponible' : ''}</strong><small>${escapeHTML(choice.detail || '')}</small></span><span class="choice-cost">${escapeHTML(pauses.length ? 'pause · durée au choix' : choice.meta || '')}${escapeHTML(walkNote)}${preview ? `<b class="choice-risk risk-${preview.tier}">${escapeHTML(preview.text)}</b>` : ''}</span>`;
+    let panel = null;
+    if (pauses.length) {
+      panel = document.createElement('div');
+      panel.className = 'pause-options hidden';
+      pauses.forEach(option => {
+        const sub = document.createElement('button');
+        sub.type = 'button';
+        sub.className = 'pause-option';
+        sub.innerHTML = `<strong>Attendre ${option.minutes} min</strong><small>${escapeHTML(option.label)}</small>`;
+        sub.addEventListener('click', () => activateChoice({ ...choice, minutes: option.minutes }));
+        panel.appendChild(sub);
+      });
+      button.setAttribute('aria-expanded', 'false');
+      button.addEventListener('click', () => button.setAttribute('aria-expanded', String(!panel.classList.toggle('hidden'))));
+    } else button.addEventListener('click', () => activateChoice(choice));
     if (appState.game.network?.enabled && routeEdges?.length) {
       // Chaque option qui suit un tronçon a sa couleur : survol ou focus → le tronçon s'allume sur la carte.
       const color = OPTION_COLORS[index % OPTION_COLORS.length];
@@ -48,6 +64,7 @@ function renderChoices(event) {
       button.addEventListener('focus', on); button.addEventListener('blur', off);
     }
     box.appendChild(button);
+    if (panel) box.appendChild(panel);
   });
   setNetworkOptions(mapOptions);
   if (appState.game.mental >= 88 && (event.choices || []).some(choice => choice.forceOnMental)) {
@@ -113,6 +130,9 @@ function renderEvent() {
     }
     if (appState.game.cold > 25 && !appState.game.wearingInsulation && appState.game.inventory.some(item => item.id === 'jacket') && !choices.some(choice => choice.action === 'wear_insulation')) {
       choices.push({ label: 'Enfiler la veste isolante', detail: 'Conserver la chaleur dans le vent et à l’altitude.', meta: 'équipement · 5 min', action: 'wear_insulation', minutes: 5, effort: 0 });
+    }
+    if (appState.game.short < 25 && !choices.some(choice => PAUSE_ACTIONS.includes(choice.action))) {
+      choices.push({ label: 'Faire une pause pour souffler', detail: 'S’arrêter le temps de récupérer l’endurance à court terme.', meta: 'pause', action: 'rest', minutes: 10, effort: 0 });
     }
     if (appState.game.global <= 12 && !choices.some(choice => choice.action === 'emergency_sleep')) {
       choices.push({ label: 'S’arrêter et dormir immédiatement', detail: 'Priorité absolue : éviter de rester sans endurance globale.', meta: 'sommeil d’urgence', action: 'emergency_sleep' });

@@ -298,3 +298,9 @@
 .status-effect strong{display:block;font-size:10px}
 .status-effect small{display:block;font-size:9px;line-height:1.4;margin-top:2px}
 .status-effect[data-status="blessure"]{background:#f9ecea;border-color:var(--red);color:#98433a}
+
+.pause-options{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px 18px}
+.pause-options.hidden{display:none}
+.pause-option{flex:1 1 130px;display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px 11px;border:1px solid var(--line);border-radius:3px;background:var(--white);color:inherit;cursor:pointer;font-size:11px}
+.pause-option small{color:#7f8a80;font-size:9px}
+.pause-option:hover,.pause-option:focus-visible{border-color:#66846b}

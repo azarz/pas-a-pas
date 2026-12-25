@@ -2,6 +2,7 @@
  * game/actions.mjs
  * Responsabilité : performChoice, showFeedback, endGame.
  */
+import { shortBonus } from './pause.mjs';
 import { TrailNetwork } from '../network/trail-network.mjs';
 import { appState } from '../core/state.mjs';
 import { $, clamp, escapeHTML, fmt } from '../core/dom.mjs';
@@ -142,16 +143,19 @@ function performChoice(choice) {
     }
     case 'rest': {
       advanceTime(choice.minutes || 20, 0, 'rest');
+      appState.game.short = clamp(appState.game.short + shortBonus(choice.minutes || 20), 0, 35);
       appState.game.medium = clamp(appState.game.medium + (choice.minutes || 20) * 0.42, 0, 60);
       appState.game.mental = clamp(appState.game.mental - (choice.minutes || 20) * 0.18);
-      feedback = 'Tu t’assieds, relâches les épaules et récupères un peu. L’endurance à moyen terme remonte.';
+      feedback = 'Tu t’assieds, relâches les épaules et récupères un peu. Les endurances à court et moyen terme remontent.';
       journalText = `Pause assise de ${choice.minutes || 20} minutes. La fatigue musculaire redescend.`;
       keepNodeEvent = true;
       break;
     }
     case 'rest_sheltered': {
       advanceTime(choice.minutes || 20, 0, 'shelter');
-      appState.game.medium = clamp(appState.game.medium + 12, 0, 60); appState.game.mental = clamp(appState.game.mental - 5); appState.game.heat = clamp(appState.game.heat - 5); appState.game.cold = clamp(appState.game.cold - 3);
+      const minutes = choice.minutes || 20, ratio = minutes / 20;   // effets proportionnels à la durée choisie
+      appState.game.short = clamp(appState.game.short + shortBonus(minutes), 0, 35);
+      appState.game.medium = clamp(appState.game.medium + 12 * ratio, 0, 60); appState.game.mental = clamp(appState.game.mental - 5 * ratio); appState.game.heat = clamp(appState.game.heat - 5 * ratio); appState.game.cold = clamp(appState.game.cold - 3 * ratio);
       feedback = 'Le relief coupe le vent. La pause est récupératrice.'; journalText = 'Pause à l’abri du vent.'; keepNodeEvent = true; break;
     }
     case 'orient': {
