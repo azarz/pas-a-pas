@@ -5,7 +5,7 @@
         F ---- E ----- D
    Lancer : NODE_PATH=/tmp/jsd/node_modules node tests/plan-following.cjs */
 const fs = require('fs'), path = require('path'), assert = require('assert');
-const { JSDOM } = require('jsdom');
+const { JSDOM } = require('./jsdom.cjs');
 const fakeLib = require('./fake-maplibre.cjs');
 const root = path.join(__dirname, '..');
 const LON0 = -0.60, LAT0 = 43.00;

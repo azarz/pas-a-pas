@@ -2,7 +2,7 @@
    un choix à chaque intersection (jsdom + MapLibre simulé).
    Lancer : NODE_PATH=/tmp/jsd/node_modules node tests/dense-network.cjs */
 const fs = require('fs'), path = require('path'), assert = require('assert');
-const { JSDOM } = require('jsdom');
+const { JSDOM } = require('./jsdom.cjs');
 const fakeLib = require('./fake-maplibre.cjs');
 const root = path.join(__dirname, '..');
 const LON0 = -0.60, LAT0 = 43.00, COS = Math.cos(43 * Math.PI / 180);

@@ -2,6 +2,7 @@
  * game/actions.mjs
  * Responsabilité : performChoice, showFeedback, endGame.
  */
+import { recordAchievements } from './achievements.mjs';
 import { shortBonus } from './pause.mjs';
 import { TrailNetwork } from '../network/trail-network.mjs';
 import { appState } from '../core/state.mjs';
@@ -381,6 +382,7 @@ function performChoice(choice) {
   updateStatuses();
   const news = drainStatusNews();
   if (news) { feedback = `${feedback} ${news}`; addJournal(clockString(), 'État du randonneur', news); }
+  recordAchievements({ choice });
   showFeedback(feedback, beforeVitals);
   renderAll();
 }
@@ -433,6 +435,7 @@ function endGame(reason) {
   $('#outcome-symbol').style.background = happy ? '#edf3e9' : '#f7eae4';
   $('#outcome-symbol').style.color = happy ? '#608065' : '#b66e53';
   addJournal(clockString(), reason === 'success' ? 'Objectif atteint' : 'Fin de randonnée', text);
+  recordAchievements({ outcome: reason });
   $('#gameover-modal').classList.remove('hidden');
   $('#top-status').textContent = happy ? 'EXPÉDITION TERMINÉE' : 'EXPÉDITION INTERROMPUE';
   renderAll();

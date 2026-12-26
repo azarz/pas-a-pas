@@ -304,3 +304,19 @@
 .pause-option{flex:1 1 130px;display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px 11px;border:1px solid var(--line);border-radius:3px;background:var(--white);color:inherit;cursor:pointer;font-size:11px}
 .pause-option small{color:#7f8a80;font-size:9px}
 .pause-option:hover,.pause-option:focus-visible{border-color:#66846b}
+
+/* Succès et badges */
+#achievements-open{margin-left:auto;margin-right:16px}
+#achievements-modal{z-index:25}
+#achievements-list h3{font:500 17px var(--serif);margin:20px 0 8px}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.badge{--tier:#b98560;display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:4px;opacity:.6}
+.badge.argent,.achievement-toast.argent{--tier:#94a3ac}
+.badge.or,.achievement-toast.or{--tier:#cfa43f}
+.badge.unlocked{opacity:1;border-color:var(--tier)}
+.badge-icon{flex:0 0 36px;height:36px;display:grid;place-items:center;font-size:19px;border-radius:50%;border:3px solid var(--tier);background:#f4f6f0}
+.badge strong{font-size:11px}.badge p{margin:3px 0 0;font-size:10px;color:var(--muted);line-height:1.4}
+.badge progress{width:80px;height:5px;accent-color:var(--green)}.badge em{font:9px var(--mono);margin-left:6px}
+#achievement-toasts{position:fixed;top:14px;right:14px;z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.achievement-toast{--tier:#b98560;display:flex;gap:10px;align-items:center;background:#263a2d;color:#fff;padding:10px 14px;border-left:4px solid var(--tier);border-radius:4px;font-size:12px}
+.achievement-toast span{font-size:22px}.achievement-toast small{display:block;font:8px var(--mono);letter-spacing:1px;color:#b8c89f}

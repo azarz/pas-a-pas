@@ -13,6 +13,7 @@ import { advanceTime, sleepNight } from './game/time.mjs';
 import { renderAll } from './ui/game-render.mjs';
 import { applyNetworkMap } from './map/network-map.mjs';
 import { setPlayMode, wireEvents } from './ui/setup.mjs';
+import { wireAchievements } from './game/achievements.mjs';
 import { wireLandscape } from './ui/landscape.mjs';
 
 // Construit l’API de diagnostic et branche les interactions une fois les dépendances initialisées.
@@ -50,4 +51,5 @@ export function initializeApp() {
   };
   wireEvents();
   wireLandscape();
+  wireAchievements();
 }
