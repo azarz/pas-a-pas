@@ -109,13 +109,13 @@
               <label>Choisis ton sac</label>
               <div class="pack-options" id="pack-options">
                 <button class="pack-option" data-pack="light" type="button">
-                  <span class="pack-icon">♧</span><span class="pack-name">Minimaliste</span><strong>8,4 kg</strong><small>Peu de marge, marche légère</small>
+                  <span class="pack-icon">♧</span><span class="pack-name">Minimaliste</span><strong>Duvet seul</strong><small>Sans tente · 1 L (max 2)</small>
                 </button>
                 <button class="pack-option selected" data-pack="balanced" type="button">
-                  <span class="pack-icon">▤</span><span class="pack-name">Polyvalent</span><strong>11,8 kg</strong><small>Un bon compromis pour 3 jours</small>
+                  <span class="pack-icon">▤</span><span class="pack-name">Polyvalent</span><strong>Tente + duvet</strong><small>2 L (max 3)</small>
                 </button>
                 <button class="pack-option" data-pack="comfort" type="button">
-                  <span class="pack-icon">▥</span><span class="pack-name">Confort</span><strong>15,6 kg</strong><small>Plus de confort, plus d’effort</small>
+                  <span class="pack-icon">▥</span><span class="pack-name">Confort</span><strong>Tout équipé</strong><small>Filtre, réchaud · 3 L (max 4,5)</small>
                 </button>
               </div>
             </div>
@@ -269,11 +269,9 @@
   <div id="inventory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="inventory-title">
     <div class="modal-backdrop" data-close="inventory"></div>
     <section class="modal-card inventory-card">
-      <div class="modal-heading"><div><span class="panel-kicker">CHARGE EMBARQUÉE</span><h2 id="inventory-title">Inventaire détaillé</h2><p>Le poids fatigue, le volume encombre, et l’emplacement conditionne l’accès.</p></div><button class="close-button" data-close="inventory" type="button" aria-label="Fermer">×</button></div>
+      <div class="modal-heading"><div><span class="panel-kicker">CHARGE EMBARQUÉE</span><h2 id="inventory-title">Inventaire détaillé</h2><p>Le poids fatigue, le volume encombre, et les provisions s’épuisent.</p></div><button class="close-button" data-close="inventory" type="button" aria-label="Fermer">×</button></div>
       <div class="inventory-totals"><div><small>POIDS TOTAL</small><strong id="inventory-weight">11,8 kg</strong></div><div><small>VOLUME OCCUPÉ</small><strong id="inventory-volume">32 / 48 L</strong></div><div><small>OBJETS</small><strong id="inventory-count">12</strong></div></div>
-      <div class="inventory-tools"><label for="item-select">Déplacer un objet</label><select id="item-select" class="field-select"></select><label for="slot-select">Nouvelle poche</label><select id="slot-select" class="field-select"><option value="quick">Poche vêtement · accès immédiat</option><option value="side">Poche latérale · rapide</option><option value="top">Haut du sac · facile</option><option value="main">Compartiment principal · lent</option></select><button id="move-item" class="secondary-button" type="button">Ranger</button></div>
       <div id="inventory-list" class="inventory-list"></div>
-      <div class="inventory-footnote">Les objets rangés dans les poches de vêtements sont accessibles sans déposer le sac. Le compartiment principal demande un arrêt.</div>
     </section>
   </div>
 

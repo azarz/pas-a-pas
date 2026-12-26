@@ -35,7 +35,7 @@ function advanceTime(minutes, effort = 0, style = 'walk', modifiers = {}) {
   appState.game.global = clamp(appState.game.global - globalLoss, 0, maxGlobal());
   appState.game.medium = clamp(appState.game.medium - mediumLoss, 0, 60);
   appState.game.short = clamp(appState.game.short - shortLoss, 0, 35);
-  appState.game.satiety = clamp(appState.game.satiety - hours * (1.0 + effectiveEffort * 0.015));
+  appState.game.satiety = clamp(appState.game.satiety - hours * (2.6 + effectiveEffort * 0.035));
   const localHour = Number(clockString().slice(0, 2)) + Number(clockString().slice(3, 5)) / 60;
   const solarWindow = Math.max(0, Math.sin(((localHour - 6) / 12) * Math.PI));
   const seasonSun = ({ spring: 0.7, summer: 1.35, autumn: 0.55, winter: 0.22 })[appState.game.season];
@@ -43,7 +43,7 @@ function advanceTime(minutes, effort = 0, style = 'walk', modifiers = {}) {
   const solarLoad = solarWindow * seasonSun * exposureFactor;
   const sweat = Math.max(0, effort * (appState.game.heat > 30 ? 0.12 : 0.07)) + solarLoad * 0.55;
   const heatStress = appState.game.heat > 55 ? 1.5 : 1;
-  appState.game.hydration = clamp(appState.game.hydration - hours * (1.0 + sweat + (weather.heat || 0) * 0.08) * heatStress);
+  appState.game.hydration = clamp(appState.game.hydration - hours * (2.8 + sweat * 1.4 + (weather.heat || 0) * 0.08) * heatStress);
   appState.game.mental = clamp(appState.game.mental + hours * (1.15 + effectiveEffort * 0.018) + (modifiers.disappointment || 0));
   appState.game.urine = clamp(appState.game.urine + hours * (0.75 + Math.max(0, 40 - appState.game.hydration) * 0.02));
   appState.game.stool = clamp(appState.game.stool + hours * (0.36 + Math.max(0, 50 - appState.game.satiety) * 0.01));
@@ -118,8 +118,8 @@ function sleepNight(sheltered) {
   appState.game.medium = clamp(appState.game.medium + 48 * quality, 0, 60);
   appState.game.short = clamp(appState.game.short + 34 * quality, 0, 35);
   appState.game.mental = clamp(appState.game.mental - 45 * quality);
-  appState.game.satiety = clamp(appState.game.satiety - sleepMinutes / 60 * 0.45);
-  appState.game.hydration = clamp(appState.game.hydration - sleepMinutes / 60 * (sheltered ? 0.25 : 0.55));
+  appState.game.satiety = clamp(appState.game.satiety - sleepMinutes / 60 * 1.2);
+  appState.game.hydration = clamp(appState.game.hydration - sleepMinutes / 60 * (sheltered ? 0.8 : 1.3));
   appState.game.cold = clamp(appState.game.cold + (sheltered ? -12 : (appState.game.season === 'winter' ? 28 : 11)));
   appState.game.heat = clamp(appState.game.heat - 25);
   appState.game.urine = clamp(appState.game.urine + 6);

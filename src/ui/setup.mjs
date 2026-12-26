@@ -9,7 +9,7 @@ import { FREE_INITIAL_MARGIN_KM } from '../game/network-plan.mjs';
 import { startGame } from '../game/session.mjs';
 import { importGpx, toggleIgnLayer } from '../map/ign.mjs';
 import { resetNetworkMap } from '../map/network-map.mjs';
-import { moveInventoryItem, openInventory, showToast, toggleModal } from './inventory.mjs';
+import { openInventory, showToast, toggleModal } from './inventory.mjs';
 
 function setSetupStatus(message, tone = '') {
   const status = $('#network-setup-status');
@@ -255,7 +255,6 @@ function wireEvents() {
   $('#open-inventory').addEventListener('click', openInventory);
   $('#inventory-dock').addEventListener('click', openInventory);
   $('#journal-dock').addEventListener('click', () => { $('#journal-list').scrollIntoView({ behavior: 'smooth', block: 'center' }); showToast('Journal de bord'); });
-  $('#move-item').addEventListener('click', moveInventoryItem);
   $$('[data-close="inventory"]').forEach(button => button.addEventListener('click', () => toggleModal('inventory', false)));
   $('#toggle-ign').addEventListener('click', toggleIgnLayer);
   $('#gpx-file').addEventListener('change', event => importGpx(event.target.files[0]));

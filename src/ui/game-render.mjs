@@ -8,7 +8,7 @@ import { clockString, currentNode, dayNumber, maxGlobal } from '../game/context.
 import { makeNodeEvent } from '../game/demo-events.mjs';
 import { activeStatuses, describeModifiers, updateStatuses } from '../game/status.mjs';
 import { injuryLabel, riskPreview } from '../game/incidents.mjs';
-import { findItem, inventoryStats } from '../game/inventory.mjs';
+import { findItem, hasGear, campQuality, inventoryStats } from '../game/inventory.mjs';
 import { activateChoice, planWalk } from '../game/walking.mjs';
 import { pauseOptions, PAUSE_ACTIONS } from '../game/pause.mjs';
 import { OPTION_COLORS, renderMap, setMapHover, setNetworkOptions } from '../map/network-map.mjs';
@@ -116,8 +116,14 @@ function renderEvent() {
     if (appState.game.hydration < 76 && water && water.qty >= 250 && !choices.some(choice => choice.action === 'drink')) {
       choices.push({ label: 'Boire 250 ml d’eau', detail: 'Prendre une boisson depuis la poche latérale.', meta: 'eau · 250 ml', action: 'drink', minutes: 2, effort: 0 });
     }
-    if (appState.game.satiety < 62 && (findItem('food') || findItem('meal')) && !choices.some(choice => choice.action === 'eat')) {
-      choices.push({ label: 'Manger un encas', detail: 'Consommer une ration pour remonter la satiété.', meta: 'alimentation · 5 à 10 min', action: 'eat', minutes: 5, effort: 0 });
+    if (appState.game.satiety < 85 && findItem('food') && !choices.some(choice => choice.action === 'eat')) {
+      const next = findItem('food');
+      choices.push({ label: `Manger : ${next.name.toLowerCase()}`, detail: 'Encas sans préparation.', meta: `${next.kcal} kcal · 5 min`, action: 'eat', minutes: 5, effort: 0 });
+    }
+    const meal = findItem('meal');
+    if (appState.game.satiety < 75 && meal && water && water.qty >= meal.water && !choices.some(choice => choice.action.startsWith('eat_'))) {
+      choices.push({ label: 'Préparer un lyophilisé', detail: 'À réhydrater avant de manger.', meta: `${meal.kcal} kcal · ${meal.water} ml d’eau`, action: 'eat_meal', minutes: 20, effort: 0 });
+      if (hasGear('stove')) choices.push({ label: 'Cuisiner un lyophilisé chaud', detail: 'Le réchaud réchauffe et remonte le moral.', meta: `${meal.kcal} kcal · ${meal.water} ml d’eau`, action: 'eat_hot', minutes: 30, effort: 0 });
     }
     if (appState.game.urine > 35 && !choices.some(choice => choice.action === 'toilet_urine')) {
       choices.push({ label: 'Faire une pause urine', detail: currentNode().exposure === 'sun' ? 'Terrain exposé : trouver un endroit discret.' : 'Vider la vessie pour éviter l’inconfort.', meta: 'pause · 5 à 10 min', action: 'toilet_urine', minutes: currentNode().forest ? 5 : 10, effort: 0 });
@@ -125,10 +131,10 @@ function renderEvent() {
     if (appState.game.stool > 52 && currentNode().forest && !choices.some(choice => choice.action === 'toilet_stool')) {
       choices.push({ label: 'Trouver un couvert pour les selles', detail: 'S’éloigner du sentier et utiliser un endroit adapté.', meta: 'pause · 12 min', action: 'toilet_stool', minutes: 12, effort: 0 });
     }
-    if (appState.game.weather.rain && !appState.game.wearingRain && appState.game.inventory.some(item => item.id === 'rain') && !choices.some(choice => choice.action === 'wear_rain')) {
+    if (appState.game.weather.rain && !appState.game.wearingRain && !choices.some(choice => choice.action === 'wear_rain')) {
       choices.push({ label: 'Enfiler la veste imperméable', detail: 'Réduire le refroidissement dû à la pluie et au vent.', meta: 'équipement · 5 min', action: 'wear_rain', minutes: 5, effort: 0 });
     }
-    if (appState.game.cold > 25 && !appState.game.wearingInsulation && appState.game.inventory.some(item => item.id === 'jacket') && !choices.some(choice => choice.action === 'wear_insulation')) {
+    if (appState.game.cold > 25 && !appState.game.wearingInsulation && !choices.some(choice => choice.action === 'wear_insulation')) {
       choices.push({ label: 'Enfiler la veste isolante', detail: 'Conserver la chaleur dans le vent et à l’altitude.', meta: 'équipement · 5 min', action: 'wear_insulation', minutes: 5, effort: 0 });
     }
     if (appState.game.short < 25 && !choices.some(choice => PAUSE_ACTIONS.includes(choice.action))) {
@@ -138,7 +144,10 @@ function renderEvent() {
       choices.push({ label: 'S’arrêter et dormir immédiatement', detail: 'Priorité absolue : éviter de rester sans endurance globale.', meta: 'sommeil d’urgence', action: 'emergency_sleep' });
     }
   }
-  renderChoices({ ...event, choices });
+  renderChoices({ ...event, choices: choices.filter(c => !c.needs || hasGear(c.needs)).map(c => !['camp', 'fill_water_camp'].includes(c.action) ? c : {
+    ...c, ...(hasGear('shelter') ? {} : { label: 'Dormir à la belle étoile ici', detail: 'Sans tente : la pluie et le vent comptent beaucoup.' }),
+    meta: `bonne nuit : ${Math.round(campQuality(c.shelter || currentNode().shelter) * 100)} %`
+  }) });
   if (event.type === 'arrival') $('#decision-kicker').textContent = 'OBJECTIF ATTEINT';
 }
 
@@ -194,8 +203,9 @@ function renderInventorySummary() {
   const percent = clamp(stats.volume / stats.capacity * 100);
   $('#pack-percent').textContent = `${Math.round(percent)} %`;
   $('#pack-fill').style.width = `${percent}%`;
-  const quick = appState.game.inventory.filter(item => ['quick', 'side'].includes(item.slot) && (item.type ? item.qty > 0 : true)).slice(0, 5);
-  $('#quick-items').innerHTML = quick.map(item => `<span class="quick-item"><span>${escapeHTML(item.icon || '·')}</span>${escapeHTML(item.name.replace('Réserve d’eau', 'Eau').replace('Barres et fruits secs', 'Encas'))}</span>`).join('');
+  const provisions = `${fmt(stats.water / 1000)} / ${fmt(stats.maxWater / 1000)} L · ${fmt(stats.kcal, 0)} kcal`;
+  $('#quick-items').innerHTML = `<span class="quick-item">◍ ${provisions}</span>`;
+  $('#inventory-dock span').textContent = provisions;
   $('#inventory-weight').textContent = `${fmt(stats.weight)} kg`;
   $('#inventory-volume').textContent = `${fmt(stats.volume)} / ${stats.capacity} L`;
   $('#inventory-count').textContent = stats.count;

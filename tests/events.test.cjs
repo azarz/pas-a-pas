@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 let passed = 0;
 const test = (name, fn) => { try { fn(); passed++; console.log('  ✓', name); } catch (e) { console.error('  ✗', name, '\n   ', e.message); process.exitCode = 1; } };
 
-const LEGACY = new Set(['wear_rain', 'rain_walk', 'shelter', 'wind_shelter', 'hot_walk', 'slow_walk', 'wind_walk', 'wind_force', 'shade_drink', 'rest', 'eat', 'orient', 'scenic_pause', 'shepherd_chat', 'observe_animals', 'pass_animals', 'pass_hikers', 'approach_animals', 'talk_hikers', 'ask_water', 'leave_found', 'take_found', 'check_gear']);
+const LEGACY = new Set(['fill_water', 'drink', 'eat_meal', 'eat_hot', 'wear_rain', 'rain_walk', 'shelter', 'wind_shelter', 'hot_walk', 'slow_walk', 'wind_walk', 'wind_force', 'shade_drink', 'rest', 'eat', 'orient', 'scenic_pause', 'shepherd_chat', 'observe_animals', 'pass_animals', 'pass_hikers', 'approach_animals', 'talk_hikers', 'ask_water', 'leave_found', 'take_found', 'check_gear']);
 const GAUGES = new Set(['global', 'medium', 'short', 'satiety', 'hydration', 'mental', 'urine', 'stool', 'heat', 'cold']);
 const FX_KEYS = new Set(['add', 'set', 'relieve', 'sip', 'drink', 'fill', 'eat', 'give', 'style']);
 

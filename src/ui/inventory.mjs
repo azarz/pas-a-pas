@@ -1,13 +1,13 @@
 /**
  * ui/inventory.mjs
- * Responsabilité : renderProfile, openInventory, renderInventoryModal, moveInventoryItem, toggleModal, showToast.
+ * Responsabilité : renderProfile, openInventory, renderInventoryModal, toggleModal, showToast.
  */
 import { TrailNetwork } from '../network/trail-network.mjs';
 import { appState } from '../core/state.mjs';
 import { $, escapeHTML, fmt } from '../core/dom.mjs';
-import { PROFILE_DAYS, SLOT_LABELS } from '../game/content.mjs';
+import { PROFILE_DAYS } from '../game/content.mjs';
 import { clockString, dayNumber } from '../game/context.mjs';
-import { itemCurrentVolume, itemCurrentWeight } from '../game/inventory.mjs';
+import { inventoryStats, isExpired, itemCurrentVolume, itemCurrentWeight } from '../game/inventory.mjs';
 import { remainingNetworkPath } from '../game/network-plan.mjs';
 import { addJournal } from '../game/session.mjs';
 import { renderAll } from './game-render.mjs';
@@ -54,20 +54,11 @@ function openInventory() {
 }
 
 function renderInventoryModal() {
-  const activeItems = appState.game.inventory.filter(item => item.type ? item.qty > 0 : true);
-  $('#inventory-list').innerHTML = activeItems.map(item => `<div class="inventory-item"><div><strong>${escapeHTML(item.icon || '·')} ${escapeHTML(item.name)}</strong><small>${escapeHTML(item.category)} · ${fmt(itemCurrentVolume(item))} L · ${item.type === 'water' ? `${fmt(item.qty, 0)} ml` : item.type === 'food' || item.type === 'meal' ? `${item.qty} portion(s)` : 'Matériel'}</small></div><div class="item-mass">${fmt(itemCurrentWeight(item))} kg</div><div class="slot-pill">${escapeHTML(SLOT_LABELS[item.slot])}</div></div>`).join('');
-  $('#item-select').innerHTML = activeItems.map(item => `<option value="${escapeHTML(item.id)}">${escapeHTML(item.name)}</option>`).join('');
-  $('#slot-select').value = 'quick';
-}
-
-function moveInventoryItem() {
-  const item = appState.game.inventory.find(entry => entry.id === $('#item-select').value);
-  if (!item) return;
-  const targetSlot = $('#slot-select').value;
-  if (item.slot === targetSlot) { showToast('Cet objet est déjà à cet emplacement.'); return; }
-  item.slot = targetSlot;
-  addJournal(clockString(), 'Sac réorganisé', `${item.name} déplacé vers ${SLOT_LABELS[targetSlot].toLowerCase()}.`);
-  renderInventoryModal(); renderAll(); showToast(`${item.name} rangé.`);
+  const stats = inventoryStats();
+  const detail = item => item.type === 'water' ? `${fmt(item.qty, 0)} / ${fmt(stats.maxWater, 0)} ml`
+    : item.kcal ? `${item.qty} × ${item.kcal} kcal · ${item.expiresDay == null ? 'sans péremption' : isExpired(item) ? 'périmé' : `à manger avant la fin du jour ${item.expiresDay}`}${item.water ? ` · ${item.water} ml d’eau` : ''}` : 'Matériel';
+  const total = `<p>Provisions : ${fmt(stats.water / 1000)} L d’eau · ${fmt(stats.kcal, 0)} / ${fmt(stats.maxKcal, 0)} kcal</p>`;
+  $('#inventory-list').innerHTML = total + appState.game.inventory.filter(item => item.qty !== 0).map(item => `<div class="inventory-item"><div><strong>${escapeHTML(item.icon || '·')} ${escapeHTML(item.name)}</strong><small>${escapeHTML(detail(item))} · ${fmt(itemCurrentVolume(item))} L</small></div><div class="item-mass">${fmt(itemCurrentWeight(item))} kg</div></div>`).join('');
 }
 
 function toggleModal(name, show) {
@@ -83,4 +74,4 @@ function showToast(message) {
   appState.toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
 }
 
-export { renderProfile, openInventory, renderInventoryModal, moveInventoryItem, toggleModal, showToast };
+export { renderProfile, openInventory, renderInventoryModal, toggleModal, showToast };

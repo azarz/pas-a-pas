@@ -14,7 +14,7 @@ assert.ok(content.demoRoute.length >= 2);
 assert.equal(new Set(content.demoRoute.map(node => node.id)).size, content.demoRoute.length);
 assert.deepEqual(Object.keys(content.demoProfileDays).sort(), ['1', '2', '3']);
 for (const [packId, pack] of Object.entries(content.packs)) {
-  assert.ok(pack.name && pack.capacity > 0 && pack.targetWeight > 0, `pack invalide : ${packId}`);
+  assert.ok(pack.name && pack.capacity > 0 && pack.maxWater >= pack.water && pack.maxKcal > 0, `pack invalide : ${packId}`);
 }
 assert.equal(new Set(content.baseItems.map(item => item.id)).size, content.baseItems.length);
 for (const item of content.baseItems) {

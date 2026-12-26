@@ -164,33 +164,59 @@
     "light": {
       "name": "Minimaliste",
       "capacity": 38,
-      "targetWeight": 8.4,
       "water": 1000,
-      "food": 3,
-      "extras": 0.25
+      "maxWater": 2000,
+      "maxKcal": 5000,
+      "gear": [
+        "sleeping"
+      ],
+      "food": {
+        "bread": 1,
+        "bar": 4,
+        "freeze": 1
+      }
     },
     "balanced": {
       "name": "Polyvalent",
       "capacity": 48,
-      "targetWeight": 11.8,
       "water": 2000,
-      "food": 5,
-      "extras": 1.45
+      "maxWater": 3000,
+      "maxKcal": 8000,
+      "gear": [
+        "sleeping",
+        "mat",
+        "shelter"
+      ],
+      "food": {
+        "bread": 2,
+        "fruit": 2,
+        "bar": 5,
+        "saucisson": 1,
+        "freeze": 2
+      }
     },
     "comfort": {
       "name": "Confort",
       "capacity": 55,
-      "targetWeight": 15.6,
       "water": 3000,
-      "food": 7,
-      "extras": 4.35
+      "maxWater": 4500,
+      "maxKcal": 12000,
+      "gear": [
+        "sleeping",
+        "mat",
+        "shelter",
+        "filter",
+        "stove"
+      ],
+      "food": {
+        "bread": 2,
+        "fruit": 3,
+        "bar": 6,
+        "saucisson": 2,
+        "cheese": 1,
+        "freeze": 4
+      }
     }
-  },
-  "slotLabels": {
-    "quick": "Vêtement · immédiat",
-    "side": "Poche latérale · rapide",
-    "top": "Haut du sac · facile",
-    "main": "Compartiment · lent"
   },
   "baseItems": [
     {
@@ -199,7 +225,6 @@
       "category": "Abri",
       "weight": 1.35,
       "volume": 5.8,
-      "slot": "main",
       "icon": "⌂"
     },
     {
@@ -208,7 +233,6 @@
       "category": "Bivouac",
       "weight": 1.05,
       "volume": 7.5,
-      "slot": "main",
       "icon": "▰"
     },
     {
@@ -217,71 +241,23 @@
       "category": "Bivouac",
       "weight": 0.42,
       "volume": 3.8,
-      "slot": "main",
       "icon": "▱"
     },
     {
-      "id": "jacket",
-      "name": "Veste isolante",
-      "category": "Vêtement",
-      "weight": 0.42,
-      "volume": 1.8,
-      "slot": "top",
-      "icon": "◇"
-    },
-    {
-      "id": "rain",
-      "name": "Veste imperméable",
-      "category": "Vêtement",
-      "weight": 0.31,
-      "volume": 1.2,
-      "slot": "top",
-      "icon": "⌁"
-    },
-    {
-      "id": "firstaid",
-      "name": "Trousse de secours",
-      "category": "Sécurité",
-      "weight": 0.27,
-      "volume": 0.9,
-      "slot": "top",
-      "icon": "+"
-    },
-    {
-      "id": "lamp",
-      "name": "Lampe frontale",
-      "category": "Sécurité",
-      "weight": 0.11,
-      "volume": 0.4,
-      "slot": "side",
+      "id": "filter",
+      "name": "Filtre à eau",
+      "category": "Hydratation",
+      "weight": 0.1,
+      "volume": 0.25,
       "icon": "◉"
     },
     {
-      "id": "map",
-      "name": "Carte et boussole",
-      "category": "Orientation",
-      "weight": 0.13,
-      "volume": 0.3,
-      "slot": "quick",
-      "icon": "⌖"
-    },
-    {
-      "id": "poles",
-      "name": "Bâtons de marche",
-      "category": "Équipement",
-      "weight": 0.44,
-      "volume": 1.1,
-      "slot": "side",
-      "icon": "╱"
-    },
-    {
-      "id": "hygiene",
-      "name": "Trousse de toilette",
-      "category": "Hygiène",
-      "weight": 0.25,
+      "id": "stove",
+      "name": "Réchaud et gaz",
+      "category": "Bivouac",
+      "weight": 0.35,
       "volume": 0.8,
-      "slot": "main",
-      "icon": "▣"
+      "icon": "♨"
     }
   ],
   "procedural": {
@@ -414,5 +390,55 @@
   "freePlay": {
     "initialMarginKm": 7,
     "prefetchDistanceM": 3000
+  },
+  "foods": {
+    "bread": {
+      "name": "Sandwich",
+      "kcal": 450,
+      "weight": 0.22,
+      "volume": 0.5,
+      "expiresDay": 1,
+      "water": 0
+    },
+    "fruit": {
+      "name": "Fruit frais",
+      "kcal": 90,
+      "weight": 0.15,
+      "volume": 0.2,
+      "expiresDay": 2,
+      "water": 0
+    },
+    "cheese": {
+      "name": "Fromage",
+      "kcal": 600,
+      "weight": 0.16,
+      "volume": 0.2,
+      "expiresDay": 3,
+      "water": 0
+    },
+    "saucisson": {
+      "name": "Saucisson",
+      "kcal": 800,
+      "weight": 0.2,
+      "volume": 0.25,
+      "expiresDay": 8,
+      "water": 0
+    },
+    "bar": {
+      "name": "Barre aux fruits secs",
+      "kcal": 250,
+      "weight": 0.06,
+      "volume": 0.1,
+      "expiresDay": 60,
+      "water": 0
+    },
+    "freeze": {
+      "name": "Plat lyophilisé",
+      "kcal": 650,
+      "weight": 0.13,
+      "volume": 0.45,
+      "expiresDay": null,
+      "water": 400
+    }
   }
 }

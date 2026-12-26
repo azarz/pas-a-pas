@@ -4491,6 +4491,192 @@
           }
         }
       ]
+    },
+    {
+      "id": "lunch",
+      "contexts": [
+        "mountain",
+        "city",
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "and",
+          [
+            "daytime",
+            11.5,
+            14
+          ],
+          [
+            "lt",
+            "$g.satiety",
+            85
+          ]
+        ],
+        4,
+        0
+      ],
+      "variants": [
+        {
+          "event": {
+            "tag": "PROVISIONS",
+            "title": "L’heure du déjeuner",
+            "description": "Un replat invite à poser le sac.",
+            "choices": [
+              {
+                "label": "Casser la croûte",
+                "detail": "Manger sans préparation.",
+                "meta": "10 min",
+                "action": "eat",
+                "minutes": 10,
+                "effort": 0
+              },
+              {
+                "label": "Préparer un lyophilisé",
+                "detail": "Demande 400 ml d’eau.",
+                "meta": "20 min",
+                "action": "eat_meal",
+                "minutes": 20,
+                "effort": 0
+              },
+              {
+                "label": "Cuisiner chaud",
+                "detail": "Au réchaud, 400 ml d’eau.",
+                "meta": "30 min",
+                "action": "eat_hot",
+                "minutes": 30,
+                "effort": 0,
+                "needs": "stove"
+              },
+              {
+                "label": "Continuer sans s’arrêter",
+                "detail": "Garder les provisions.",
+                "meta": "45 min",
+                "action": "slow_walk",
+                "minutes": 45,
+                "effort": 10
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "craving",
+      "contexts": [
+        "mountain",
+        "city",
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "lt",
+          "$g.satiety",
+          65
+        ],
+        2.5,
+        0
+      ],
+      "variants": [
+        {
+          "event": {
+            "tag": "PROVISIONS",
+            "title": "Un petit creux",
+            "description": "Ton ventre gargouille et le pas ralentit.",
+            "choices": [
+              {
+                "label": "Grignoter en marchant",
+                "detail": "Un encas rapide.",
+                "meta": "5 min",
+                "action": "eat",
+                "minutes": 5,
+                "effort": 0
+              },
+              {
+                "label": "S’asseoir et boire un peu",
+                "detail": "Une courte pause avec une gorgée d’eau.",
+                "meta": "5 min",
+                "action": "drink",
+                "minutes": 5,
+                "effort": 0
+              },
+              {
+                "label": "Continuer sans s’arrêter",
+                "detail": "Garder les provisions.",
+                "meta": "45 min",
+                "action": "slow_walk",
+                "minutes": 45,
+                "effort": 10
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "contexts": [
+        "mountain",
+        "city",
+        "plain"
+      ],
+      "triggers": [
+        "hourly"
+      ],
+      "weight": [
+        "if",
+        [
+          "lt",
+          "$g.hydration",
+          75
+        ],
+        1.5,
+        0
+      ],
+      "variants": [
+        {
+          "event": {
+            "tag": "PROVISIONS",
+            "title": "Un filet d’eau près du chemin",
+            "description": "L’eau est claire, sans garantie qu’elle soit potable.",
+            "choices": [
+              {
+                "label": "Filtrer et remplir",
+                "detail": "Eau sûre.",
+                "meta": "15 min",
+                "action": "fill_water",
+                "minutes": 15,
+                "effort": 0,
+                "needs": "filter"
+              },
+              {
+                "label": "Remplir sans filtrer",
+                "detail": "Risque de troubles digestifs.",
+                "meta": "10 min",
+                "action": "fill_water",
+                "minutes": 10,
+                "effort": 0
+              },
+              {
+                "label": "Continuer sans s’arrêter",
+                "detail": "Garder les provisions.",
+                "meta": "45 min",
+                "action": "slow_walk",
+                "minutes": 45,
+                "effort": 10
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

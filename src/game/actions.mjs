@@ -15,7 +15,7 @@ import { makeArrivalEvent } from './arrival-event.mjs';
 import { makeNetworkJunctionEvent } from './network-events.mjs';
 import { maybeEncounterEvent } from './context-events.mjs';
 import { applyMishap, rollMishap } from './incidents.mjs';
-import { consumeFood, consumeWater, fillWater, findItem, spendItemTime } from './inventory.mjs';
+import { consumeFood, consumeWater, fillWater, findItem, hasGear, campQuality } from './inventory.mjs';
 import { advanceAlongPlan, networkFinished } from './network-plan.mjs';
 import { addJournal } from './session.mjs';
 import { applyChoiceStatuses, drainStatusNews, updateStatuses } from './status.mjs';
@@ -164,13 +164,15 @@ function performChoice(choice) {
     case 'drink': {
       const water = findItem('water');
       if (!water || water.qty < 250) { feedback = 'Il ne reste pas assez d’eau dans les gourdes.'; keepNodeEvent = true; break; }
-      spendItemTime(water); consumeWater(250); advanceTime(2, 0, 'rest');
+      consumeWater(250); advanceTime(2, 0, 'rest');
       feedback = 'Tu bois 250 ml. Hydratation et endurance globale remontent légèrement.'; journalText = 'Pause boisson : 250 ml.'; keepNodeEvent = true; break;
     }
-    case 'eat': {
-      const item = findItem('food') || findItem('meal');
-      if (!item) { feedback = 'Il ne reste plus de nourriture dans le sac.'; keepNodeEvent = true; break; }
-      consumeFood(item.type); advanceTime(5, 0, 'rest'); feedback = 'Tu manges un encas. La satiété remonte et une partie de l’endurance revient.'; journalText = `Alimentation : ${item.name}.`; keepNodeEvent = true; break;
+    case 'eat': case 'eat_meal': case 'eat_hot': {
+      const eaten = consumeFood(choice.action === 'eat' ? 'food' : 'meal');
+      keepNodeEvent = true;
+      if (!eaten) { feedback = 'Impossible : il manque la nourriture, ou l’eau pour la réhydrater.'; break; }
+      if (choice.action === 'eat_hot') { appState.game.cold = clamp(appState.game.cold - 12); appState.game.mental = clamp(appState.game.mental - 5); }
+      advanceTime(choice.minutes || 5, 0, 'rest'); feedback = `${eaten.name} : ${eaten.kcal} kcal.`; journalText = `Repas : ${eaten.name}.`; break;
     }
     case 'search_dry_tank': {
       advanceTime(choice.minutes || 20, 3, 'walk'); appState.game.mental = clamp(appState.game.mental + 3); feedback = 'Le bac est vide. Tu perds un peu de temps et le moral en prend un coup.'; journalText = 'Le bac du Soum de Bergout est à sec.'; keepNodeEvent = true; break;
@@ -178,10 +180,10 @@ function performChoice(choice) {
     case 'camp': case 'fill_water_camp': {
       if (choice.action === 'fill_water_camp') fillWater(choice.waterLimit || 1800);
       const node = currentNode();
-      const quality = (choice.shelter || node.shelter) - (appState.game.weather.wind || 0) * 0.035 - (appState.game.weather.rain ? 0.1 : 0) + (appState.game.inventory.some(i => i.id === 'shelter') ? 0.08 : 0);
+      const quality = campQuality(choice.shelter || node.shelter);
       advanceTime(25, 0, 'shelter');
       appState.game.medium = clamp(appState.game.medium + 15, 0, 60); appState.game.mental = clamp(appState.game.mental - 5);
-      const success = random() < clamp(quality, 0.08, 0.98);
+      const success = random() < quality;
       if (!success) {
         feedback = 'L’emplacement est mal protégé. Tu dors dehors, exposé au vent et au froid.';
         sleepNight(false);
@@ -189,6 +191,7 @@ function performChoice(choice) {
       } else {
         feedback = 'Le bivouac est installé dans un emplacement correct. La nuit permet de récupérer.';
         sleepNight(true);
+        if (!hasGear('mat')) appState.game.cold = clamp(appState.game.cold + 6);
         journalText = 'Bivouac installé dans un emplacement abrité. Nuit de récupération.';
       }
       appState.game.campedToday = true; appState.game.lastCampNode = currentNode().id; appState.game.bivouacSearched = true;
@@ -218,7 +221,8 @@ function performChoice(choice) {
       advanceTime(choice.minutes || 50, choice.effort || 35, 'hard'); appState.game.mental = clamp(appState.game.mental + 8); feedback = 'Tu avances dans la pénombre. Les appuis deviennent difficiles à lire.'; journalText = 'Progression risquée à la tombée de la nuit.'; keepNodeEvent = true; break;
     }
     case 'fill_water': {
-      const amount = fillWater(1500); advanceTime(choice.minutes || 20, 0, 'rest'); feedback = amount > 0 ? `Tu filtres et ajoutes ${fmt(amount, 0)} ml à tes réserves.` : 'Les gourdes sont déjà pleines ou la source ne donne plus.'; journalText = 'Remplissage des gourdes à la source.'; keepNodeEvent = true; break;
+      const amount = fillWater(1500);
+      if (!hasGear('filter') && random() < 0.2) { appState.game.stool = clamp(appState.game.stool + 30); appState.game.hydration = clamp(appState.game.hydration - 10); } advanceTime(choice.minutes || 20, 0, 'rest'); feedback = amount > 0 ? `${hasGear('filter') ? 'Tu filtres' : 'Sans filtre, tu prends un risque'} et ajoutes ${fmt(amount, 0)} ml à tes réserves.` : 'Les gourdes sont déjà pleines ou la source ne donne plus.'; journalText = 'Remplissage des gourdes à la source.'; keepNodeEvent = true; break;
     }
     case 'drink_source': {
       consumeWater(250, 'source'); advanceTime(choice.minutes || 5, 0, 'rest'); feedback = 'Tu bois à la source. Ta réserve en bouteille n’a pas diminué.'; journalText = 'Hydratation à la source.'; keepNodeEvent = true; break;
@@ -243,15 +247,11 @@ function performChoice(choice) {
       sleepNight(currentNode().shelter > 0.55); appState.game.exhaustionDeadline = null; appState.game.global = clamp(appState.game.global + 12, 0, maxGlobal()); feedback = 'Tu t’arrêtes sans attendre. Le sommeil permet de sortir de la zone d’épuisement.'; journalText = 'Sommeil d’urgence pour éviter l’épuisement.'; keepNodeEvent = true; break;
     }
     case 'wear_rain': {
-      const jacket = appState.game.inventory.find(item => item.id === 'rain');
-      if (jacket) spendItemTime(jacket);
       advanceTime(choice.minutes || 5, 0, 'rest'); appState.game.wearingRain = true; appState.game.cold = clamp(appState.game.cold - 3);
       feedback = 'La veste imperméable est enfilée. Elle limite durablement les pertes de chaleur sous la pluie.';
       journalText = 'Veste imperméable enfilée.'; keepNodeEvent = true; break;
     }
     case 'wear_insulation': {
-      const jacket = appState.game.inventory.find(item => item.id === 'jacket');
-      if (jacket) spendItemTime(jacket);
       advanceTime(choice.minutes || 5, 0, 'rest'); appState.game.wearingInsulation = true; appState.game.cold = clamp(appState.game.cold - 5);
       feedback = 'La veste isolante conserve la chaleur, mais peut accentuer la surchauffe pendant un effort au soleil.';
       journalText = 'Veste isolante enfilée.'; keepNodeEvent = true; break;
