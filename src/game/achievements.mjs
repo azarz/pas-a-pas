@@ -50,6 +50,7 @@ export function recordAchievements({ choice, outcome } = {}) {
   const values = { ...s, totalKm: data.totalKm };
   const fresh = ACHIEVEMENTS.filter(a => !data.unlocked[a.id] && (values[a.stat] || 0) >= a.goal);
   fresh.forEach(a => { data.unlocked[a.id] = new Date().toISOString(); });
+  (game.unlocked ||= []).push(...fresh.map(a => a.id));
   save();
   if (fresh.length) { fresh.forEach(announce); refreshButton(); }
   return fresh;

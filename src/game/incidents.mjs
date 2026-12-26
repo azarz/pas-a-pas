@@ -55,6 +55,7 @@ function rollMishap(choice) {
 }
 
 function applyMishap(mishap) {
+  appState.game.mishaps = (appState.game.mishaps || 0) + 1;
   if (mishap.tier === 'stumble') {
     advanceTime(6, 0, 'rest');
     appState.game.short = clamp(appState.game.short - 5, 0, 35); appState.game.mental = clamp(appState.game.mental + 3);

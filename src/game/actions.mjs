@@ -24,6 +24,8 @@ import { advanceTime, sleepNight } from './time.mjs';
 import { applyWalk, captureVitals, ensureFreeCoverage, planWalk, walkSpeedOf } from './walking.mjs';
 import { renderAll } from '../ui/game-render.mjs';
 
+import { buildRecap } from '../ui/recap.mjs';
+
 function performChoice(choice) {
   if (appState.game.ended) return;
   if (choice.action === 'finish') return endGame('success');
@@ -436,6 +438,7 @@ function endGame(reason) {
   $('#outcome-symbol').style.color = happy ? '#608065' : '#b66e53';
   addJournal(clockString(), reason === 'success' ? 'Objectif atteint' : 'Fin de randonnée', text);
   recordAchievements({ outcome: reason });
+  appState.game.recap = buildRecap(reason, title, text);
   $('#gameover-modal').classList.remove('hidden');
   $('#top-status').textContent = happy ? 'EXPÉDITION TERMINÉE' : 'EXPÉDITION INTERROMPUE';
   renderAll();
