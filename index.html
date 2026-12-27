@@ -160,12 +160,6 @@
           <aside class="left-column">
             <section class="panel route-panel">
               <div class="panel-title"><div><span class="panel-kicker">TA PROGRESSION</span><h3>Carte du parcours</h3></div><button id="toggle-ign" class="small-link" type="button">Fond IGN ↗</button></div>
-              <div class="view-switch" role="group" aria-label="Vue affichée"><button id="view-map" type="button" aria-pressed="true">Carte</button><button id="view-landscape" type="button" aria-pressed="false">Paysage</button></div>
-              <div class="landscape-view">
-                <figure id="landscape-figure" class="hidden"><img id="landscape-image" alt=""><figcaption><a id="landscape-author" target="_blank" rel="noopener"></a> · <a id="landscape-license" target="_blank" rel="noopener"></a> · Wikimedia Commons</figcaption></figure>
-                <p id="landscape-status" role="status"></p>
-                <button id="landscape-next" class="small-link" type="button">Autre photo</button>
-              </div>
               <div class="map-wrap" id="map-wrap">
                 <div class="map-texture"></div>
                 <div id="maplibre-map" class="maplibre-map" role="application" aria-label="Carte interactive du réseau pédestre IGN"></div>
@@ -190,9 +184,15 @@
                 <button type="button" data-map="all" aria-label="Voir tout l’itinéraire" title="Voir tout l’itinéraire (0)">⤢</button>
               </div>
 
+              </div>
               <div class="map-legend"><span><i class="legend-line"></i> Itinéraire prévu</span><span><i class="legend-dot"></i> Position</span></div>
               <div class="map-elevation"><span>ALTITUDE</span><strong id="map-altitude">410 m</strong><span class="map-separator">·</span><span id="map-distance">0,0 / 29,6 km</span><span class="map-separator">·</span><span id="map-terrain">—</span></div>
               <div id="ign-status" class="ign-status hidden"></div>
+              <div class="landscape-view">
+                <figure id="landscape-figure" class="hidden"><img id="landscape-image" alt=""><figcaption><a id="landscape-author" target="_blank" rel="noopener"></a> · <a id="landscape-license" target="_blank" rel="noopener"></a> · Wikimedia Commons</figcaption></figure>
+                <p id="landscape-status" role="status"></p>
+                <button id="landscape-next" class="small-link" type="button">Autre photo</button>
+              </div>
             </section>
 
             <section class="panel profile-panel">

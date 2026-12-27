@@ -280,16 +280,21 @@
 .setup-grid.free-mode .planned-only{display:none}
 
 /* Vue Paysage, à la place de la carte */
-.view-switch{display:flex;gap:4px;margin-top:8px}
-.view-switch button{border:1px solid var(--line);background:none;border-radius:3px;padding:5px 12px;font-size:10px;color:var(--muted)}
-.view-switch button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
-.landscape-view{display:none;flex:1;min-height:0;flex-direction:column;gap:6px;margin-top:7px;font-size:9px;color:var(--muted)}
-.landscape-view figure{margin:0;flex:1;min-height:0;display:flex;flex-direction:column;gap:5px}
-.landscape-view img{display:block;width:100%;flex:1;min-height:0;aspect-ratio:4/3;object-fit:contain;background:#e9eee2;border-radius:3px}
+/* Carte et photo d’ambiance affichées ensemble */
+.landscape-view{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;margin-top:8px;font-size:9px;color:var(--muted)}
+.landscape-view figure{grid-column:1/-1;align-self:stretch;margin:0;display:flex;flex-direction:column;gap:3px}
+.landscape-view img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e9eee2;border-radius:3px}
 .landscape-view a{color:inherit}
-.landscape-view p{margin:0}
-.route-panel.show-landscape .landscape-view{display:flex}
-.route-panel.show-landscape .map-wrap{display:none}
+.landscape-view p{margin:0;grid-row:2;grid-column:1}
+.landscape-view #landscape-next{grid-row:2;grid-column:2}
+@media (min-width:900px) and (min-height:660px){
+  .route-panel .map-wrap{flex:1 1 0}
+  .map-wrap.network-mode .maplibre-map{flex:1;height:auto;min-height:0}
+  .landscape-view{flex:1 1 0;grid-template-rows:minmax(0,1fr) auto;min-height:0;margin-top:6px;font-size:8px}
+  .landscape-view figure{min-height:0}
+  .landscape-view img{flex:1 1 0;min-height:0;aspect-ratio:auto}
+  .landscape-view p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 
 /* Effets de statut */
 .status-effects{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}

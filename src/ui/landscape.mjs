@@ -1,6 +1,6 @@
 /**
  * ui/landscape.mjs
- * Vue « Paysage » : une photo Wikimedia Commons choisie selon la région, le paysage et un sujet facultatif.
+ * Photo d’ambiance, affichée avec la carte : une photo Wikimedia Commons choisie selon la région, le paysage et un sujet facultatif.
  */
 import { appState } from '../core/state.mjs';
 import { $ } from '../core/dom.mjs';
@@ -15,7 +15,6 @@ const REGIONS = [
   ['Provence', 43, 44.4, 4.2, 6.8], ['Massif Central', 43.8, 46.4, 1.8, 4.6], ['Corsica', 41.3, 43.1, 8.5, 9.6]
 ];
 const cache = new Map(); // clé → photo, null (rien trouvé) ou promesse
-let active = false;
 let shownKey = '';
 
 function criteria() {
@@ -140,7 +139,7 @@ function show(photo, status) {
 }
 
 export async function renderLandscape(exclude) {
-  if (!active || !appState.game) return;
+  if (!appState.game) return;
   const wanted = criteria();
   const key = [wanted.lat?.toFixed(2), wanted.lon?.toFixed(2), wanted.region, wanted.landscape, wanted.subject, appState.game.seedLabel, dayNumber()].join('|');
   if (key === shownKey && !exclude) return;
@@ -159,22 +158,10 @@ export async function renderLandscape(exclude) {
   } catch (error) {
     console.warn(error);
     cache.delete(key);
-    if (key === shownKey) { shownKey = ''; show(null, 'Photo indisponible. Vérifie la connexion puis rouvre l’onglet Paysage.'); }
+    if (key === shownKey) { shownKey = ''; show(null, 'Photo indisponible. Vérifie la connexion puis clique sur « Autre photo ».'); }
   }
 }
 
-function setView(landscape) {
-  active = landscape;
-  shownKey = '';
-  $('.route-panel').classList.toggle('show-landscape', landscape);
-  $('#view-map').setAttribute('aria-pressed', String(!landscape));
-  $('#view-landscape').setAttribute('aria-pressed', String(landscape));
-  if (landscape) renderLandscape();
-  else appState.mapState.map?.resize();
-}
-
 export function wireLandscape() {
-  $('#view-map')?.addEventListener('click', () => setView(false));
-  $('#view-landscape')?.addEventListener('click', () => setView(true));
   $('#landscape-next')?.addEventListener('click', () => renderLandscape($('#landscape-image').getAttribute('src')));
 }
