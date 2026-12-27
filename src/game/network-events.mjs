@@ -200,7 +200,7 @@ function makeNetworkJunctionEvent() {
       title: 'Aucun chemin pédestre continu',
       description: `Le graphe ne trouve plus de liaison jusqu’à ${target.name}. Cette branche ne permet pas de terminer l’itinéraire prévu.`,
       context: 'Il s’agit d’une limite des données ou de l’emprise téléchargée, pas d’une fermeture vérifiée sur le terrain.',
-      choices: [{ label: network.previousNodeId ? 'Revenir vers le carrefour précédent' : 'Recalculer un retour vers Bedous', detail: 'Rechercher une liaison de retour dans le graphe chargé.', meta: 'retour', action: 'network_backtrack', minutes: 2, effort: 0 }]
+      choices: [{ label: network.previousNodeId ? 'Revenir vers le carrefour précédent' : `Recalculer un retour vers ${network.startName}`, detail: 'Rechercher une liaison de retour dans le graphe chargé.', meta: 'retour', action: 'network_backtrack', minutes: 2, effort: 0 }]
     };
   }
   const skippedNames = network.justSkipped || [];
