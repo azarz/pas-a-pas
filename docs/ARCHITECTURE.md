@@ -54,7 +54,7 @@ Webpack est l'unique point d'entrée de compilation et le serveur de développem
 │   ├── map/
 │   │   ├── maplibre.mjs         # Import MapLibre, CSS et configuration du worker
 │   │   ├── network-map.mjs      # Carte et couches GeoJSON
-│   │   └── ign.mjs              # Couches IGN et import GPX
+│   │   └── ign.mjs              # Couches IGN (GPX : network/gpx.mjs, traversées : game/offtrail.mjs)
 │   └── ui/
 │       ├── setup.mjs            # Préparation, formulaires et écouteurs
 │       ├── game-render.mjs      # Affichage de l'état de jeu et des choix
@@ -142,7 +142,7 @@ Le sous-domaine événementiel est séparé en responsabilités :
 
 - `maplibre.mjs` est le seul point d'import de la dépendance npm MapLibre. Il configure le worker via `setWorkerUrl()` et importe sa feuille de style.
 - `network-map.mjs` crée la carte et synchronise ses sources et couches avec l'état du jeu.
-- `ign.mjs` gère les couches IGN et l'import GPX.
+- `ign.mjs` gère les couches IGN.
 
 MapLibre est une dépendance npm (`maplibre-gl`), pas un dossier de fichiers vendored. Webpack traite sa CSS et émet le worker dans `dist/` ; ne pas recopier ces fichiers manuellement.
 

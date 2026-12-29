@@ -68,7 +68,13 @@
               <div class="objective-modes">
                 <label class="network-checkbox"><input type="radio" name="play-mode" value="planned" checked> Randonnée planifiée · durée, itinéraires proposés, objectif</label>
                 <label class="network-checkbox"><input type="radio" name="play-mode" value="free"> Jeu libre · sans limite de temps, tu choisis ton chemin ; le réseau se charge au fil de la marche</label>
+                <label class="network-checkbox"><input type="radio" name="play-mode" value="gpx"> Suivre une trace GPX · recalée sur les chemins, traversées hors sentier</label>
               </div>
+            </div>
+            <div class="setup-group setup-group-wide gpx-only">
+              <label for="gpx-file">Fichier GPX</label>
+              <input id="gpx-file" class="seed-input" type="file">
+              <p class="field-hint">La trace fixe le départ, l’itinéraire et la durée.</p>
             </div>
             <div class="setup-group place-group">
               <label for="start-input">Point de départ</label>
@@ -213,8 +219,6 @@
               <div class="panel-title"><div><span class="panel-kicker">RELIEF DU JOUR</span><h3>Profil altimétrique</h3></div><span class="profile-day" id="profile-day">JOUR 1</span></div>
               <svg id="elevation-profile" viewBox="0 0 330 118" role="img" aria-label="Profil altimétrique schématique"></svg>
               <div class="profile-meta"><span id="profile-up">↗ +810 m</span><span id="profile-down">↘ −0 m</span><span id="profile-length">6,0 km</span></div>
-              <div class="gpx-row"><label class="gpx-button" for="gpx-file">＋ Importer un GPX</label><input id="gpx-file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"><span>Profil réel via IGN</span></div>
-              <div id="gpx-result" class="gpx-result"></div>
             </section>
           </aside>
 

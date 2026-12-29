@@ -8,6 +8,7 @@ import { random } from '../core/random.mjs';
 import { dayNumber } from './context.mjs';
 import { plannedPathFromHere } from './network-plan.mjs';
 import { makeArrivalEvent } from './arrival-event.mjs';
+import { makeOffTrailEvent } from './offtrail.mjs';
 
 
 function networkHazardFor(edge) {
@@ -68,6 +69,10 @@ function makeNetworkJunctionEvent() {
   const free = Boolean(network.free);
   const target = free ? null : network.waypoints[network.targetIndex];
   if (!free && !target) return makeArrivalEvent();
+  if (!free && network.plan.path.nodeIds[network.planProgress] === current.id) {
+    const next = TrailNetwork.edge(network.plan.path.edgeIds[network.planProgress]);
+    if (next?.kind === 'hors') return makeOffTrailEvent(next);
+  }
   const reached = network.justReached;
   network.justReached = null;
 

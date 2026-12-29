@@ -750,6 +750,7 @@ import APP_DATA from '../data/content.cjs';
     return root;
   };
   function traversalAllowed(edge, fromId, toId) {
+    if (edge.kind === 'hors') return false;   // franchi seulement via l'événement de traversée
     if (!edge.restrictionDescentOnly || !edge.elevationKnown) return true;
     const forward = edge.from === fromId && edge.to === toId;
     const coords = forward ? edge.coords : [...edge.coords].reverse();
@@ -1369,7 +1370,43 @@ import APP_DATA from '../data/content.cjs';
     return { itineraries: results.slice(0, 3), warnings, targetMinutes: target, dayMinutes };
   }
 
+  /* ───────────── Trace GPX : raccords et tronçons hors réseau ───────────── */
+  function addNode(coord) {
+    const id = nodeKey(coord, 0);
+    if (!graph.nodes[id]) graph.nodes[id] = { id, lon: coord[0], lat: coord[1], z: null, level: '0', edges: [] };
+    return id;
+  }
+  function splitNear(point) {
+    const k = Math.cos(point[1] * Math.PI / 180);
+    let best = null;
+    for (const edge of Object.values(graph.edges)) {
+      if (edge.virtual || edge.kind === 'hors') continue;
+      for (let i = 1; i < edge.coords.length; i++) {
+        const a = edge.coords[i - 1], b = edge.coords[i];
+        const dx = (b[0] - a[0]) * k, dy = b[1] - a[1];
+        const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * k * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+        const q = [a[0] + (b[0] - a[0]) * t, a[1] + dy * t];
+        const d = haversine(point, q);
+        if (!best || d < best.d) best = { d, edge, i, q };
+      }
+    }
+    const { edge, i, q } = best;
+    let index = haversine(q, edge.coords[i - 1]) < 8 ? i - 1 : haversine(q, edge.coords[i]) < 8 ? i : null;
+    if (index === null) { edge.coords.splice(i, 0, q); index = i; }
+    if (index === 0) return edge.from;
+    if (index === edge.coords.length - 1) return edge.to;
+    return splitEdgeAt(graph, edge, index);
+  }
+  function addOffEdge(from, to, coords) {
+    graph.offSerial = (graph.offSerial || 0) + 1;
+    const kind = { kind: 'hors', label: 'Hors sentier', walkFactor: 1.6, effort: 9 };
+    const edge = makeEdge(`hors-${graph.offSerial}`, from, to, coords, Math.max(1, lengthOf(coords)), kind, {}, 0);
+    attachEdge(graph, edge);
+    return edge;
+  }
+
 export const TrailNetwork = {
+    addNode, splitNear, addOffEdge, dayBreakdown,
     geocode, loadArea, enrichElevation, planItineraries, bboxAround, dayMinutesFor,
     getGraph: () => graph, getSource: () => lastSource, getDiagnostic: () => [...lastDiagnostic],
     nearestNode, shortestPath, joinPaths, reachTree: dijkstra, pathFromTree, terrainContext,

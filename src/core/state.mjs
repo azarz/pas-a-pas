@@ -7,7 +7,6 @@ export const appState = {
   game: null,
   toastTimer: null,
   ignLayerLoaded: false,
-  importedGpxProfile: null,
   setup: { start: null, goal: null, itineraries: [], selected: null, params: null, busy: false, mode: 'planned', freeStart: null, freeElevation: true },
   resolveStart: async () => null,
   resolveGoal: async () => null,

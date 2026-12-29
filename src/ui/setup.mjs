@@ -7,7 +7,8 @@ import { appState } from '../core/state.mjs';
 import { $, $$, escapeHTML, fmt } from '../core/dom.mjs';
 import { FREE_INITIAL_MARGIN_KM } from '../game/network-plan.mjs';
 import { startGame } from '../game/session.mjs';
-import { importGpx, toggleIgnLayer } from '../map/ign.mjs';
+import { toggleIgnLayer } from '../map/ign.mjs';
+import { planFromGpx, readGpxFile } from '../network/gpx.mjs';
 import { resetNetworkMap } from '../map/network-map.mjs';
 import { openInventory, showToast, toggleModal } from './inventory.mjs';
 
@@ -120,10 +121,17 @@ function renderProposals(plan) {
 function setPlayMode(mode) {
   appState.setup.mode = mode;
   $('#setup-grid').classList.toggle('free-mode', mode === 'free');
+  $('#setup-grid').classList.toggle('gpx-mode', mode === 'gpx');
   $('#prepare-routes').textContent = mode === 'free' ? 'Charger la zone de départ' : 'Rechercher des itinéraires';
   $('#network-setup-label').textContent = mode === 'free' ? 'Zone de départ · réseau pédestre BD TOPO V3' : 'Itinéraires · réseau pédestre BD TOPO V3';
   $('#start-game').innerHTML = mode === 'free' ? 'Partir en jeu libre <span>→</span>' : 'Partir avec cet itinéraire <span>→</span>';
   clearProposals();
+  if (mode === 'gpx') {
+    $('#prepare-routes').textContent = 'Recaler la trace';
+    $('#network-setup-label').textContent = 'Trace GPX · recalage sur la BD TOPO V3';
+    setSetupStatus('Choisis un fichier GPX. Une connexion Internet est nécessaire.');
+    return;
+  }
   setSetupStatus(mode === 'free'
     ? 'Renseigne un point de départ, puis charge la zone : le réseau se prolongera ensuite au fil de ta marche, sans limite de temps. Une connexion Internet est nécessaire.'
     : 'Renseigne un départ et une durée, puis lance la recherche. Une connexion Internet est nécessaire.');
@@ -164,7 +172,31 @@ async function prepareFreePlay() {
   }
 }
 
+async function prepareGpx() {
+  if (appState.setup.busy) return;
+  const file = $('#gpx-file').files[0];
+  if (!file) { setSetupStatus('Choisis d’abord un fichier GPX.', 'error'); return; }
+  const button = $('#prepare-routes');
+  appState.setup.busy = true; button.disabled = true; clearProposals();
+  try {
+    setSetupStatus('Lecture de la trace GPX…');
+    const trace = await readGpxFile(file);
+    const season = $('#season-select').value, pace = $('#pace-select').value;
+    const plan = await planFromGpx(trace, { season, pace, onProgress: message => setSetupStatus(message) });
+    if (appState.setup.mode !== 'gpx') return;
+    Object.assign(appState.setup, { start: plan.start, goal: null, params: { days: plan.days, shape: plan.shape, season, pace } });
+    renderProposals({ itineraries: [plan.itinerary] });
+    setSetupStatus(`Trace recalée : ${fmt(plan.itinerary.stats.distance / 1000)} km, dont ${fmt(plan.offKm)} km hors sentier (${plan.offCount} traversée(s)).`, 'success');
+  } catch (error) {
+    console.error('Import GPX :', error);
+    setSetupStatus(error.message, 'error');
+  } finally {
+    appState.setup.busy = false; button.disabled = false;
+  }
+}
+
 async function prepareItineraries() {
+  if (appState.setup.mode === 'gpx') return prepareGpx();
   if (appState.setup.mode === 'free') return prepareFreePlay();
   if (appState.setup.busy) return;
   const button = $('#prepare-routes');
@@ -257,7 +289,7 @@ function wireEvents() {
   $('#journal-dock').addEventListener('click', () => { $('#journal-list').scrollIntoView({ behavior: 'smooth', block: 'center' }); showToast('Journal de bord'); });
   $$('[data-close="inventory"]').forEach(button => button.addEventListener('click', () => toggleModal('inventory', false)));
   $('#toggle-ign').addEventListener('click', toggleIgnLayer);
-  $('#gpx-file').addEventListener('change', event => importGpx(event.target.files[0]));
+  $('#gpx-file').addEventListener('change', prepareGpx);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') toggleModal('inventory', false);
   });

@@ -43,6 +43,7 @@ function planWalk(choice) {
   let cumulative = 0, best = { count: 0, minutes: 0 };
   for (let i = 0; i < guide.edgeIds.length; i++) {
     const edge = TrailNetwork.edge(guide.edgeIds[i]);
+    if (edge.kind === 'hors') break;   // on s'arrête devant la traversée
     cumulative += TrailNetwork.edgeMinutes(edge, edge.from === guide.nodeIds[i]);
     if (Math.abs(cumulative - budget) <= Math.abs(best.minutes - budget)) best = { count: i + 1, minutes: cumulative };
     if (cumulative > budget) break;
