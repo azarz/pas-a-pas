@@ -108,7 +108,6 @@ function renderEvent() {
   $('#event-tag').textContent = event.tag || 'ÉTAPE';
   $('#event-title').textContent = event.title;
   $('#event-description').textContent = event.description;
-  $('#event-context').innerHTML = `<span>✦</span> ${escapeHTML(event.context || '')}`;
   $('#choice-hint').textContent = event.type === 'arrival' ? 'Valide pour terminer la randonnée' : 'Une décision peut modifier tes réserves';
   const choices = [...(event.choices || [])];
   if (event.type !== 'arrival') {
