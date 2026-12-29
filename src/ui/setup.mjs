@@ -186,7 +186,7 @@ async function prepareGpx() {
     if (appState.setup.mode !== 'gpx') return;
     Object.assign(appState.setup, { start: plan.start, goal: null, params: { days: plan.days, shape: plan.shape, season, pace } });
     renderProposals({ itineraries: [plan.itinerary] });
-    setSetupStatus(`Trace recalée : ${fmt(plan.itinerary.stats.distance / 1000)} km, dont ${fmt(plan.offKm)} km hors sentier (${plan.offCount} traversée(s)).`, 'success');
+    setSetupStatus(`Trace recalée : ${fmt(plan.itinerary.stats.distance / 1000)} km, dont ${fmt(plan.offKm)} km hors sentier (${plan.offCount} traversée(s)) · trace d’origine : ${fmt(plan.traceKm)} km.`, 'success');
   } catch (error) {
     console.error('Import GPX :', error);
     setSetupStatus(error.message, 'error');

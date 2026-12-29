@@ -14,5 +14,20 @@ const assert = require('assert');
   assert(path.edgeIds.includes(offEdges[0].id));
   const detour = TrailNetwork.shortestPath(offEdges[0].from, offEdges[0].to, 'time');
   assert(detour && !detour.edgeIds.includes(offEdges[0].id));
+  // Chemin droit bordé d'impasses, GPS bruité : aucun zigzag, longueur fidèle, aller-retour conservé.
+  const features = [];
+  for (let i = 0; i < 40; i++) {
+    const x = i * 0.0005;
+    features.push(way([[x, 46], [x + 0.0005, 46]]), way([[x, 46], [x, 46.0002]]));
+  }
+  TrailNetwork.buildFromFeatures(features);
+  const noisy = Array.from({ length: 41 }, (_, i) => [i * 0.0005, 46 + Math.sin(i * 2.3) * 0.00012, null]);
+  const one = matchTrace(resample(noisy));
+  assert.strictEqual(one.offEdges.length, 0);
+  assert.strictEqual(new Set(one.path.edgeIds).size, one.path.edgeIds.length);
+  assert(Math.abs(one.path.distance - 1550) < 80, `longueur ${one.path.distance}`);
+  TrailNetwork.buildFromFeatures(features);
+  const back = matchTrace(resample([...noisy, ...[...noisy].reverse()]));
+  assert(Math.abs(back.path.distance - 3100) < 160, `aller-retour ${back.path.distance}`);
   console.log('Recalage GPX : OK');
 })().catch(error => { console.error(error); process.exit(1); });

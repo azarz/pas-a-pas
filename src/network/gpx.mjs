@@ -4,7 +4,7 @@
  */
 import { TrailNetwork } from './trail-network.mjs';
 
-const STEP_M = 20, ON_M = 35, MIN_OFF_M = 120, MIN_ON_M = 100, MARGIN_KM = 1.5;
+const STEP_M = 20, ON_M = 40, MIN_OFF_M = 120, MARGIN_KM = 1.5;
 const M = 111320;
 const dist = (a, b) => Math.hypot((b[0] - a[0]) * M * Math.cos((a[1] + b[1]) * Math.PI / 360), (b[1] - a[1]) * M);
 
@@ -56,75 +56,145 @@ function grid() {
   };
 }
 
-function segmentDistance(p, a, b) {
-  const k = Math.cos(p[1] * Math.PI / 180);
-  const ax = (a[0] - p[0]) * k, ay = a[1] - p[1], dx = (b[0] - a[0]) * k, dy = b[1] - a[1];
-  const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(ax + t * dx, ay + t * dy) * M;
+/* Recalage « modèle de Markov caché » (Viterbi) : on choisit la suite de positions sur le réseau
+   à la fois proche de la trace ET dont la longueur parcourue ressemble à celle de la trace. */
+const OBS = 2, WINDOW = 12;   // une observation tous les 40 m ; contrôle des distances sur ~500 m
+const lengthOf = coords => coords.reduce((s, c, i) => s + (i ? dist(coords[i - 1], c) : 0), 0);
+
+function candidatesFor(p, segments) {
+  const best = new Map(), k = Math.cos(p[1] * Math.PI / 180);
+  for (const { edge, i, offset } of segments.near(p)) {
+    const a = edge.coords[i - 1], b = edge.coords[i], dx = (b[0] - a[0]) * k, dy = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * k * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+    const q = [a[0] + (b[0] - a[0]) * t, a[1] + dy * t], d = dist(p, q);
+    if (d <= ON_M && d < (best.get(edge.id)?.d ?? Infinity)) best.set(edge.id, { edge, q, d, s: offset + dist(a, q) });
+  }
+  return [...best.values()].sort((a, b) => a.d - b.d).slice(0, 6);
 }
 
-// Découpe la trace en séquences « sur le réseau » / « hors réseau », en ignorant les écarts trop courts.
-function runsOf(flags) {
-  const runs = [];
-  flags.forEach((on, i) => { const last = runs[runs.length - 1]; if (last?.on === on) last.to = i; else runs.push({ on, from: i, to: i }); });
-  return runs;
+// Dijkstra borné, en mètres : renvoie les distances et les prédécesseurs autour d'un nœud.
+function around(source, limit) {
+  const graph = TrailNetwork.getGraph();
+  const best = new Map([[source, 0]]), prev = new Map(), queue = [[0, source]];
+  while (queue.length) {
+    queue.sort((a, b) => b[0] - a[0]);
+    const [d, id] = queue.pop();
+    if (d > best.get(id)) continue;
+    for (const edgeId of graph.nodes[id].edges) {
+      const e = graph.edges[edgeId], next = e.from === id ? e.to : e.from, total = d + e.distance;
+      if (total > limit || total >= (best.get(next) ?? Infinity) || !TrailNetwork.traversalAllowed(e, id, next)) continue;
+      best.set(next, total); prev.set(next, id); queue.push([total, next]);
+    }
+  }
+  return { best, prev };
 }
-function smooth(flags) {
-  for (const [state, min] of [[false, MIN_OFF_M], [true, MIN_ON_M]])
-    for (const run of runsOf(flags)) if (run.on === state && (run.to - run.from + 1) * STEP_M < min && runsOf(flags).length > 1) flags.fill(!state, run.from, run.to + 1);
-  return flags;
+
+function route(a, b, limit) {
+  let result = a.edge === b.edge ? { length: Math.abs(b.s - a.s), via: [] } : null;
+  const ends = c => [[c.edge.from, c.s], [c.edge.to, Math.max(0, c.edge.distance - c.s)]];
+  for (const [u, du] of ends(a)) {
+    if (du > limit) continue;
+    const tree = around(u, limit - du);
+    for (const [v, dv] of ends(b)) {
+      const length = du + tree.best.get(v) + dv;
+      if (!(length <= limit) || (result && length >= result.length)) continue;
+      const via = [v];
+      while (via[0] !== u) via.unshift(tree.prev.get(via[0]));
+      result = { length, via };
+    }
+  }
+  return result;
+}
+
+// Renvoie des séquences continues [{ i, c, step: { length, via, gps } }].
+function viterbi(samples) {
+  const segments = grid();
+  for (const edge of TrailNetwork.allEdges()) {
+    if (edge.virtual) continue;
+    for (let i = 1, offset = 0; i < edge.coords.length; i++) {
+      segments.add(edge.coords[i - 1], edge.coords[i], { edge, i, offset });
+      offset += dist(edge.coords[i - 1], edge.coords[i]);
+    }
+  }
+  const chains = [];
+  let states = [], lastI = 0;
+  const flush = () => {
+    if (!states.length) return;
+    const chain = [];
+    for (let s = states.reduce((a, b) => (b.cost < a.cost ? b : a)); s; s = s.back) chain.unshift(s);
+    chains.push(chain);
+    states = [];
+  };
+  const indexes = samples.map((_, i) => i).filter(i => i % OBS === 0 || i === samples.length - 1);
+  for (const i of indexes) {
+    const found = candidatesFor(samples[i], segments);
+    if (!found.length) { flush(); continue; }
+    let gps = 0;
+    for (let k = lastI + 1; k <= i; k++) gps += dist(samples[k - 1], samples[k]);
+    lastI = i;
+    const next = [];
+    for (const c of found) {
+      const emission = (c.d / 12) ** 2 / 2;
+      let best = null;
+      for (const prev of states) {
+        const step = route(prev.c, c, gps * 2 + 60);
+        if (!step) continue;
+        const cost = prev.cost + emission + Math.abs(step.length - gps) / 15;
+        if (!best || cost < best.cost) best = { i, c, cost, back: prev, step: { ...step, gps } };
+      }
+      if (best) next.push(best);
+    }
+    if (!next.length) { flush(); next.push(...found.map(c => ({ i, c, cost: (c.d / 12) ** 2 / 2 }))); }
+    states = next;
+  }
+  flush();
+  // Contrôle : si la distance calculée dépasse nettement la distance de la trace, le recalage a échoué.
+  return chains.flatMap(chain => {
+    const bad = new Set();
+    for (let start = 1; start < chain.length; start++) {
+      const win = chain.slice(start, start + WINDOW);
+      const sum = key => win.reduce((s, st) => s + st.step[key], 0);
+      if (sum('length') > sum('gps') * 1.4 + 60) win.forEach((_, k) => bad.add(start + k));
+    }
+    const parts = [[]];
+    chain.forEach((st, k) => { if (bad.has(k)) parts.push([]); else parts[parts.length - 1].push(st); });
+    return parts.filter(part => part.length && part[part.length - 1].i - part[0].i >= 5);
+  });
 }
 
 /* Le graphe doit être chargé. Renvoie le chemin { nodeIds, edgeIds, distance, cost } et les tronçons hors réseau. */
 export function matchTrace(samples) {
-  const segments = grid();
-  for (const e of TrailNetwork.allEdges()) if (!e.virtual) for (let i = 1; i < e.coords.length; i++) segments.add(e.coords[i - 1], e.coords[i], [e.coords[i - 1], e.coords[i]]);
-  const runs = runsOf(smooth(samples.map(p => segments.near(p).some(([a, b]) => segmentDistance(p, a, b) <= ON_M))));
   const last = samples.length - 1;
-  const anchors = [];
-  for (const run of runs.filter(r => r.on)) {
-    run.a = TrailNetwork.splitNear(samples[run.from]);
-    run.b = TrailNetwork.splitNear(samples[run.to]);
+  // Tout est calculé avant de découper les tronçons (le découpage change leurs identifiants).
+  const chains = viterbi(samples).map(chain => ({
+    from: chain[0].i, to: chain[chain.length - 1].i, a: chain[0].c.q, b: chain[chain.length - 1].c.q,
+    via: chain.slice(1).flatMap(st => st.step.via)
+  }));
+  for (const chain of chains) { chain.start = TrailNetwork.splitNear(chain.a); chain.end = TrailNetwork.splitNear(chain.b); }
+  const startId = chains[0]?.from <= 6 ? chains[0].start : TrailNetwork.addNode(samples[0]);
+  const nodeIds = [startId], edgeIds = [], offEdges = [];
+  let at = 0;
+  const here = () => nodeIds[nodeIds.length - 1];
+  const follow = path => path.edgeIds.forEach((id, i) => { edgeIds.push(id); nodeIds.push(path.nodeIds[i + 1]); });
+  const goTo = id => { if (id === here()) return; const path = TrailNetwork.shortestPath(here(), id, 'direct'); if (path) follow(path); else cross(id, at); };
+  // Entre deux séquences : court raccord par le réseau, sinon traversée hors sentier.
+  function cross(id, until) {
+    if (id === here()) return;
+    const gap = samples.slice(at, until + 1), gps = lengthOf(gap);
+    const path = gps < MIN_OFF_M ? TrailNetwork.shortestPath(here(), id, 'direct') : null;
+    if (path && path.distance <= gps * 1.5 + 60) return follow(path);
+    const A = TrailNetwork.node(here()), B = TrailNetwork.node(id);
+    const edge = TrailNetwork.addOffEdge(here(), id, [[A.lon, A.lat], ...gap.slice(1, -1).map(p => [p[0], p[1]]), [B.lon, B.lat]]);
+    edge.gpxZ = gap.map(p => p[2]).filter(z => z !== null);
+    offEdges.push(edge); edgeIds.push(edge.id); nodeIds.push(id);
   }
-  const nodes = grid();
-  for (const node of Object.values(TrailNetwork.getGraph().nodes)) nodes.add([node.lon, node.lat], [node.lon, node.lat], node);
-  runs.forEach((run, r) => {
-    if (!run.on) {
-      if (run.from === 0) anchors.push({ id: TrailNetwork.addNode(samples[0]), i: 0, run: r });
-      if (run.to === last) anchors.push({ id: TrailNetwork.addNode(samples[last]), i: last, run: r });
-      return;
-    }
-    const push = (id, i) => { if (anchors[anchors.length - 1]?.id !== id) anchors.push({ id, i, run: r }); };
-    push(run.a, run.from);
-    for (let i = run.from; i <= run.to; i++) for (const n of nodes.near(samples[i])) if (dist([n.lon, n.lat], samples[i]) <= 25) push(n.id, i);
-    push(run.b, run.to);
-  });
-  // Les tronçons éloignés de la trace sont fortement découragés.
-  const track = grid();
-  for (let i = 1; i <= last; i++) track.add(samples[i - 1], samples[i], [samples[i - 1], samples[i]]);
-  const close = p => track.near(p).some(([a, b]) => segmentDistance(p, a, b) <= 45);
-  const penalty = new Map(TrailNetwork.allEdges().filter(e => ![0.25, 0.5, 0.75].every(t => close(e.coords[Math.round(t * (e.coords.length - 1))]))).map(e => [e.id, 8]));
-  const nodeIds = [anchors[0].id], edgeIds = [], offEdges = [];
-  for (let k = 1; k < anchors.length; k++) {
-    const a = anchors[k - 1], b = anchors[k], from = nodeIds[nodeIds.length - 1];
-    if (from === b.id) continue;
-    let path = a.run === b.run ? TrailNetwork.shortestPath(from, b.id, 'direct', { penalty }) : null;
-    if (path && path.distance > (b.i - a.i) * STEP_M * 3 + 300) path = null;
-    if (!path) {
-      const A = TrailNetwork.node(from), B = TrailNetwork.node(b.id);
-      const coords = [[A.lon, A.lat], ...samples.slice(a.i + 1, b.i).map(p => [p[0], p[1]]), [B.lon, B.lat]];
-      const edge = TrailNetwork.addOffEdge(from, b.id, coords);
-      edge.gpxZ = samples.slice(a.i, b.i + 1).map(p => p[2]).filter(z => z !== null);
-      offEdges.push(edge);
-      edgeIds.push(edge.id); nodeIds.push(b.id);
-      continue;
-    }
-    path.edgeIds.forEach((id, i) => {
-      // Aller-retour parasite vers un nœud voisin de la trace : on l'efface (tronçons courts seulement).
-      if (edgeIds[edgeIds.length - 1] === id && TrailNetwork.edge(id).distance < 60) { edgeIds.pop(); nodeIds.pop(); return; }
-      edgeIds.push(id); nodeIds.push(path.nodeIds[i + 1]);
-    });
+  for (const chain of chains) {
+    cross(chain.start, chain.from);
+    at = chain.to;
+    for (const id of chain.via) goTo(id);
+    goTo(chain.end);
   }
+  if (!chains.length || last - at > 6) cross(TrailNetwork.addNode(samples[last]), last);
   if (!edgeIds.length) throw new Error('La trace est trop courte pour construire un itinéraire.');
   const distance = edgeIds.reduce((sum, id) => sum + TrailNetwork.edge(id).distance, 0);
   return { path: { nodeIds, edgeIds, distance, cost: 0 }, offEdges };
@@ -193,7 +263,7 @@ export async function planFromGpx({ points, name }, { season, pace, onProgress =
   const offKm = offEdges.reduce((s, e) => s + e.distance, 0) / 1000;
   const title = name || 'Trace GPX';
   return {
-    days, shape: loop ? 'loop' : 'oneway', offCount: offEdges.length, offKm,
+    days, shape: loop ? 'loop' : 'oneway', traceKm: lengthOf(samples) / 1000, offCount: offEdges.length, offKm,
     start: { name: `${title} (départ)`, lon: start.lon, lat: start.lat, snap: dist(samples[0], [start.lon, start.lat]), kind: 'gpx' },
     itinerary: {
       id: 'gpx', kind: 'gpx', title, path, stats, farNodeId,
