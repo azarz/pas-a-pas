@@ -286,6 +286,13 @@ function wireEvents() {
   });
   $('#open-inventory').addEventListener('click', openInventory);
   $('#inventory-dock').addEventListener('click', openInventory);
+  // Sur téléphone, le profil altimétrique rejoint la zone qui défile.
+  const phone = window.matchMedia?.('(max-width:760px) and (min-height:560px)');
+  if (phone) {
+    const placeProfile = () => $(phone.matches ? '.center-column' : '.left-column').append($('.profile-panel'));
+    placeProfile();
+    phone.addEventListener('change', placeProfile);
+  }
   $('#journal-dock').addEventListener('click', () => { $('#journal-list').scrollIntoView({ behavior: 'smooth', block: 'center' }); showToast('Journal de bord'); });
   $$('[data-close="inventory"]').forEach(button => button.addEventListener('click', () => toggleModal('inventory', false)));
   $('#toggle-ign').addEventListener('click', toggleIgnLayer);

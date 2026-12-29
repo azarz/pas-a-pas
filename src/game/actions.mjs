@@ -413,6 +413,7 @@ function showFeedback(text, before = null) {
   }
   box.innerHTML = '<p class="feedback-message">' + escapeHTML(text) + '</p>' + duration + changes;
   box.classList.remove('hidden');
+  $('.center-column').scrollTop = 0; // le résultat du choix s'affiche en haut sur téléphone
   box.classList.toggle('danger', appState.game.global < 20 || appState.game.hydration < 15);
 }
 
