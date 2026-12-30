@@ -312,7 +312,7 @@ function performChoice(choice) {
       advanceTime(choice.minutes || 5, 0, 'rest'); appState.game.mental = clamp(appState.game.mental - 1); feedback = choice.action === 'leave_found' ? 'Tu laisses le sachet sur place.' : 'Tout est en ordre dans le sac.'; journalText = choice.action === 'leave_found' ? 'Objet trouvé laissé sur le sentier.' : 'Vérification du matériel.'; keepNodeEvent = true; break;
     }
     case 'take_found': {
-      advanceTime(choice.minutes || 2, 0, 'rest'); appState.game.inventory.push({ id: `found-${Date.now()}`, name: 'Sachet de fruits secs trouvé', category: 'Objet trouvé', weight: 0.12, volume: 0.2, slot: 'quick', icon: '◒', type: 'food', qty: 1, initialQty: 1 }); appState.game.mental = clamp(appState.game.mental - 1); feedback = 'Tu le ranges dans une poche rapide pour le déposer au prochain refuge.'; journalText = 'Petit objet trouvé récupéré.'; keepNodeEvent = true; break;
+      advanceTime(choice.minutes || 2, 0, 'rest'); appState.game.inventory.push({ id: `found-${Date.now()}`, name: 'Sachet de fruits secs trouvé', category: 'Objet trouvé', weight: 0.12, volume: 0.2, slot: 'quick', icon: '◒', type: 'found', qty: 1, initialQty: 1 }); appState.game.mental = clamp(appState.game.mental - 1); feedback = 'Tu le ranges dans une poche rapide pour le déposer au prochain refuge.'; journalText = 'Petit objet trouvé récupéré.'; keepNodeEvent = true; break;
     }
     case 'event_effect': {
       const outcome = applyEventEffect(choice);

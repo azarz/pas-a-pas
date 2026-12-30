@@ -2698,7 +2698,7 @@
                     "volume": 0.5,
                     "slot": "quick",
                     "icon": "◒",
-                    "type": "food",
+                    "type": "food", "kcal": 500,
                     "qty": 2
                   },
                   "add": {
@@ -2771,7 +2771,7 @@
                     "volume": 0.5,
                     "slot": "quick",
                     "icon": "◒",
-                    "type": "food",
+                    "type": "food", "kcal": 500,
                     "qty": 2
                   },
                   "add": {
@@ -3693,7 +3693,7 @@
                     "volume": 0.4,
                     "slot": "quick",
                     "icon": "◒",
-                    "type": "food",
+                    "type": "food", "kcal": 550,
                     "qty": 2
                   },
                   "add": {
