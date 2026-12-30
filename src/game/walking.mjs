@@ -20,7 +20,7 @@ function captureVitals() {
   };
 }
 
-const WALK_ACTIONS = { rain_walk: 1, hot_walk: 1, slow_walk: 0.6, wind_walk: 0.8, wind_force: 1.1, pass_hikers: 1, pass_animals: 1 };
+const WALK_ACTIONS = { rain_walk: 1, hot_walk: 1, slow_walk: 0.6, wind_walk: 0.8, wind_force: 1.1, night_push: 0.8, pass_hikers: 1, pass_animals: 1 };
 
 function walkSpeedOf(choice) {
   if (!appState.game?.network?.enabled || choice.action === 'network_travel' || choice.action === 'network_backtrack') return 0;

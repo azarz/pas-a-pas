@@ -294,9 +294,12 @@
 /* Effets de statut */
 .status-effects{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
 .status-effects:empty{display:none}
-.status-effect{display:flex;gap:8px;padding:6px 8px;background:#faf0e7;border-left:2px solid var(--rust);color:#8a4f31}
-.status-effect strong{display:block;font-size:10px}
-.status-effect small{display:block;font-size:9px;line-height:1.4;margin-top:2px}
+.status-effect{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;background:#faf0e7;border:0;border-left:2px solid var(--rust);color:#8a4f31;text-align:left;cursor:help}
+.status-effect strong{font-size:10px}
+.status-more{margin-left:auto;font-size:11px;opacity:.7}
+[data-tip]{cursor:help}
+.tooltip{position:fixed;z-index:50;max-width:min(260px,calc(100vw - 16px));padding:9px 11px;background:#263a2d;color:#fff;border-radius:4px;font-size:12px;line-height:1.5;white-space:pre-line;pointer-events:none}
+.tooltip[hidden]{display:none}
 .status-effect[data-status="blessure"]{background:#f9ecea;border-color:var(--red);color:#98433a}
 
 .pause-options{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px 18px}
@@ -374,7 +377,7 @@
   .game-screen .gauge-track{height:4px}
   .game-screen .status-effects,.game-screen .critical-note{grid-column:1/-1;margin:0}
   .game-screen .status-effects{flex-direction:row;flex-wrap:wrap}
-  .game-screen .status-effect small{display:none}
+  .game-screen .status-effect{width:auto;padding:4px 7px;gap:5px}
   .game-screen .critical-note{padding:2px 4px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* Récit, choix, journal et profil : la seule zone qui défile */

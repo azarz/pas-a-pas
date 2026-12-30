@@ -6,12 +6,13 @@ import { appState } from '../core/state.mjs';
 import { $, clamp, escapeHTML, fmt } from '../core/dom.mjs';
 import { clockString, currentNode, dayNumber, maxGlobal } from '../game/context.mjs';
 import { makeNodeEvent } from '../game/demo-events.mjs';
-import { activeStatuses, describeModifiers, updateStatuses } from '../game/status.mjs';
+import { activeStatuses, statusDetails, updateStatuses } from '../game/status.mjs';
 import { injuryLabel, riskPreview } from '../game/incidents.mjs';
 import { findItem, hasGear, campQuality, inventoryStats } from '../game/inventory.mjs';
 import { activateChoice, planWalk } from '../game/walking.mjs';
 import { pauseOptions, PAUSE_ACTIONS } from '../game/pause.mjs';
 import { OPTION_COLORS, renderMap, setMapHover, setNetworkOptions } from '../map/network-map.mjs';
+import { hideTooltip } from './tooltip.mjs';
 import { renderProfile } from './inventory.mjs';
 import { renderLandscape } from './landscape.mjs';
 
@@ -168,10 +169,11 @@ function renderVitals() {
     $(`#${barId}`).style.width = `${clamp((value / max) * 100)}%`;
   });
   const list = activeStatuses();
-  $('#status-effects').innerHTML = list.map(status => {
-    const remaining = status.hours != null ? ` · encore ${Math.ceil(status.hours)} h au plus` : '';
-    return `<li class="status-effect" data-status="${escapeHTML(status.id)}"><span aria-hidden="true">${escapeHTML(status.icon)}</span><div><strong>${escapeHTML(status.label)}</strong><small>${escapeHTML(status.description)} ${escapeHTML(describeModifiers(status.modifiers))}${remaining}</small></div></li>`;
-  }).join('');
+  hideTooltip();
+  $('#status-effects').innerHTML = list.map(status => `<li><button type="button" class="status-effect" data-status="${escapeHTML(status.id)}" data-tip="${escapeHTML(statusDetails(status))}"><span aria-hidden="true">${escapeHTML(status.icon)}</span><strong>${escapeHTML(status.label)}</strong><span class="status-more" aria-hidden="true">ⓘ</span></button></li>`).join('');
+  const injuryChip = $('#injury-chip');
+  const injury = list.find(status => status.id === 'blessure');
+  if (injuryChip && injury) injuryChip.dataset.tip = statusDetails(injury);
   const critical = $('#critical-note');
   const statuses = [];
   if (appState.game.global < 25) statuses.push('endurance basse');

@@ -69,6 +69,13 @@ console.log('Vitesse relative, choix immobiles');
   t('un choix immobile (pause, veste) ne déplace pas', () => { const env = boot(Array(40).fill(SEG)); const ev = env.A.makeContextEvent('hourly', 'rain'); env.g.activeEvent = ev; const here = env.g.network.currentNodeId; play(env, choiceOf(ev, 'wear_rain')); assert.equal(env.g.network.currentNodeId, here); assert.equal(env.g.network.distanceKm, 0); });
   t('un choix d’événement générique avec vitesse déplace (« continuer calmement » devant un chien)', () => { const env = boot(Array(40).fill(SEG)); const ev = env.A.makeContextEvent('encounter', 'p-dog'); env.g.activeEvent = ev; const walk = ev.choices.find(c => /Continuer calmement/.test(c.label)); assert.equal(walk.walk, 1); play(env, walk); assert.ok(env.g.network.distanceKm > 1); const env2 = boot(Array(40).fill(SEG)); const ev2 = env2.A.makeContextEvent('encounter', 'p-dog'); env2.g.activeEvent = ev2; play(env2, ev2.choices.find(c => /Appeler/.test(c.label))); assert.equal(env2.g.network.distanceKm, 0); });
 }
+console.log('Crépuscule : poursuivre encore 45 minutes');
+{
+  const env = boot(Array(40).fill(SEG)); const { A, g } = env;
+  g.elapsedMinutes = 14 * 60; const ev = A.makeEndOfDayEvent(); g.activeEvent = ev; const here = g.network.currentNodeId;
+  play(env, choiceOf(ev, 'night_push'));
+  t('le joueur avance sur la carte', () => { assert.notEqual(g.network.currentNodeId, here); assert.ok(g.network.distanceKm > 1); });
+}
 console.log('Très long tronçon : le reste de marche est reporté');
 {
   const env = boot([5000, SEG, SEG, SEG, SEG]); const { A, g } = env;

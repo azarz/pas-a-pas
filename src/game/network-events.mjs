@@ -127,7 +127,9 @@ function makeNetworkJunctionEvent() {
     const toNodeId = segment.nodeIds[segment.nodeIds.length - 1];
     const toNode = TrailNetwork.node(toNodeId);
     const details = hazardDetails.length ? hazardDetails.join(' ') : 'Aucun aléa particulier n’est signalé sur ce tronçon.';
+    const bridge = TrailNetwork.leadsToBridge(current.id, firstEdgeId);
     candidates.push({
+      bridge,
       edgeId: firstEdgeId,
       targetNodeId: toNodeId,
       segmentEdgeIds: segment.edgeIds,
@@ -135,7 +137,7 @@ function makeNetworkJunctionEvent() {
       pathDistance: path.distance,
       pathCost: path.cost,
       segmentDistance: segment.distance,
-      label: `${ringAdjustedLabel(label, arrivalEdgeId, TrailNetwork.edge(firstEdgeId), mode)} · ${TrailNetwork.edge(firstEdgeId).label.toLowerCase()}${free ? ` · cap ${compassName(current, TrailNetwork.edge(firstEdgeId))}` : ''}`,
+      label: `${bridge && mode === 'branch' ? 'Prendre le pont' : ringAdjustedLabel(label, arrivalEdgeId, TrailNetwork.edge(firstEdgeId), mode)} · ${TrailNetwork.edge(firstEdgeId).label.toLowerCase()}${free ? ` · cap ${compassName(current, TrailNetwork.edge(firstEdgeId))}` : ''}`,
       detail: `${segment.edgeIds.length} tronçon(s) jusqu’au prochain carrefour important (${fmt(segment.distance / 1000)} km)${segment.skipped ? `, dont ${segment.skipped} intersection(s) secondaire(s) traversée(s) sans choix` : ''}. ${details}`,
       meta: free
         ? `${fmt(segment.distance / 1000)} km · ~${minutes} min${segmentStats.elevationKnown ? ` · +${fmt(segmentStats.up, 0)} m / −${fmt(segmentStats.down, 0)} m` : ''}`
@@ -182,7 +184,7 @@ function makeNetworkJunctionEvent() {
       if (candidates.length > before) { uturnChoice = candidates.pop(); uturnChoice.detail = `Revenir sur tes pas jusqu’au prochain carrefour déjà traversé (${fmt(back.distance / 1000)} km). ${uturnChoice.detail.split('. ').slice(1).join('. ')}`.trim(); }
     }
   }
-  candidates.sort((a, b) => (b.onPlan ? 1 : 0) - (a.onPlan ? 1 : 0) || a.pathDistance - b.pathDistance);
+  candidates.sort((a, b) => (b.onPlan ? 1 : 0) - (a.onPlan ? 1 : 0) || (free ? b.bridge - a.bridge : 0) || a.pathDistance - b.pathDistance);
 
   const choices = candidates.slice(0, 4);
   const forwardCount = choices.length;   // chemins pour avancer, sans le demi-tour ni « mettre fin »

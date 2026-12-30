@@ -343,6 +343,7 @@ function performChoice(choice) {
     const walk = planWalk(choice);
     if (walk) {
       const { km, progress } = applyWalk(walk);
+      if (!walk.edgeIds.length) feedback = `${feedback} Le prochain carrefour est encore loin : ce temps de marche sera compté dans la suite.`.trim();
       if (km > 0) {
         const note = `Tu avances de ${fmt(km)} km${appState.game.network.free ? '' : ' sur l’itinéraire'}.${progress.skipped.length ? ` Tu rejoins le plan en évitant : ${progress.skipped.map(point => point.name).join(', ')}.` : ''}`;
         feedback = `${feedback} ${note}`.trim();

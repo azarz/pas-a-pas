@@ -368,6 +368,8 @@ import APP_DATA from '../data/content.cjs';
   function nodeKey(coord, level) {
     return `${Number(coord[0]).toFixed(5)},${Number(coord[1]).toFixed(5)}|${normalize(level || '0')}`;
   }
+  const LEVELS = ['0', '1', '-1', '2', '-2', '3', '-3', '4', '-4'];
+  function sameHeight(a, b) { return a === null || b === null || Math.abs(a - b) <= 2.5; }
   function recomputeVertical(edge) {
     edge.up = 0; edge.down = 0;
     edge.elevationKnown = edge.coords.every(c => c[2] !== null && c[2] !== undefined);
@@ -384,7 +386,10 @@ import APP_DATA from '../data/content.cjs';
     const added = [];
     let rejected = 0;
     const addNode = (coord, level) => {
-      const id = nodeKey(coord, level);
+      let id = nodeKey(coord, level);
+      // Un pont commence là où s'arrête la rue : deux extrémités confondues se raccordent même si leur niveau diffère,
+      // sauf si l'altitude montre qu'un tronçon passe réellement au-dessus de l'autre.
+      if (!nodes[id]) id = LEVELS.map(other => nodeKey(coord, other)).find(key => nodes[key] && sameHeight(nodes[key].z, finiteZ(coord[2]))) || id;
       if (!nodes[id]) nodes[id] = { id, lon: Number(coord[0]), lat: Number(coord[1]), z: finiteZ(coord[2]), level: String(level || '0'), edges: [] };
       return id;
     };
@@ -1028,6 +1033,21 @@ import APP_DATA from '../data/content.cjs';
     return out;
   }
 
+  /* Cette branche mène-t-elle à un pont (niveau positif) sans autre carrefour en chemin ? */
+  const BRIDGE_LOOKAHEAD_M = 80;
+  function leadsToBridge(nodeId, edgeId) {
+    let current = nodeId, id = edgeId, meters = 0;
+    while (id && meters <= BRIDGE_LOOKAHEAD_M) {
+      const edge = graph.edges[id];
+      if (Number(edge.level) > 0) return true;
+      meters += edge.distance;
+      current = edge.from === current ? edge.to : edge.from;
+      const node = graph.nodes[current];
+      id = node.edges.length === 2 ? node.edges.find(other => other !== id) : null;
+    }
+    return false;
+  }
+
   /* Faut-il demander un choix au joueur à ce nœud ? metersSince : distance parcourue depuis la dernière décision.
      options.autopilot : on est en train de traverser des intersections sans guide (tout droit), ce qui ajoute deux règles :
        - sur un rond-point, chaque nœud qui offre une sortie est une décision (sinon on ferait le tour sans jamais pouvoir sortir) ;
@@ -1044,6 +1064,8 @@ import APP_DATA from '../data/content.cjs';
     else if (effective.length === 0) { decision = true; reason = 'impasse'; }
     else if (effective.length === 1) { decision = false; reason = 'sans alternative'; }
     else if (options.autopilot && arrival?.ring && effective.some(branch => !graph.edges[branch.edgeId].ring)) { decision = true; reason = 'sortie de rond-point'; }
+    // Un pont est souvent le seul moyen de changer de rive : on ne passe jamais devant sans demander.
+    else if (!(Number(arrival?.level) > 0) && effective.some(branch => leadsToBridge(nodeId, branch.edgeId))) { decision = true; reason = 'pont'; }
     else if (metersSince >= spacing) { decision = true; reason = 'carrefour'; }
     else { decision = false; reason = 'réseau dense'; }
     return { decision, reason, all, effective, spacing };
@@ -1410,7 +1432,7 @@ export const TrailNetwork = {
     geocode, loadArea, enrichElevation, planItineraries, bboxAround, dayMinutesFor,
     getGraph: () => graph, getSource: () => lastSource, getDiagnostic: () => [...lastDiagnostic],
     nearestNode, shortestPath, joinPaths, reachTree: dijkstra, pathFromTree, terrainContext,
-    junctionBranches, decisionInfo, decisionSpacing, walkToDecision, walkStraight,
+    junctionBranches, leadsToBridge, decisionInfo, decisionSpacing, walkToDecision, walkStraight,
     extendArea, missingTiles, isLoading: () => Boolean(extending), whenIdle: () => extending || Promise.resolve(null),
     loadedTileCount: () => graph ? graph.loadedTiles.size : 0, getRouteStats, getRouteProfile, pathCoords, traversalAllowed, edgeMinutes,
     buildFromFeatures: (features, source = 'GeoJSON local') => { lastSource = source; lastDiagnostic = []; graph = buildGraph(features); graph.layer = lastLayer; return graph; },

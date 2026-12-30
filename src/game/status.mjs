@@ -100,6 +100,22 @@ function describeModifiers({ effort = 1, walkTime = 1, vulnerability = 0, perHou
   ].filter(Boolean).join(', ');
 }
 
+const percentOf = { satiety: 'la satiété', cold: 'le froid', heat: 'la surchauffe' };
+
+/** Détail affiché au survol ou au tap : description, effets puis façon de s’en remettre. */
+function statusDetails(status) {
+  const effects = describeModifiers(status.modifiers).split(', ').filter(Boolean).map(line => `• ${line}`);
+  const recovery = [];
+  if (status.id === 'blessure') recovery.push('Chaque nuit la réduit d’un niveau.');
+  if (status.hours != null) recovery.push(`Passe dans ${Math.ceil(status.hours)} h au plus.`);
+  if (status.nights != null) recovery.push(`Guérit après ${status.nights} nuit${status.nights > 1 ? 's' : ''} à l’abri.`);
+  if (status.until) {
+    const { above, below } = status.until;
+    recovery.push(`Disparaît quand ${percentOf[status.trigger.gauge]} ${above !== undefined ? `remonte à ${above}` : `redescend à ${below}`} %.`);
+  }
+  return [status.description, ...effects, ...recovery].join('\n');
+}
+
 const drainStatusNews = () => (appState.game.statusNews || []).splice(0).join(' ');
 
-export { STATUSES, addStatus, removeStatus, applyChoiceStatuses, updateStatuses, sleepStatuses, activeStatuses, statusModifiers, describeModifiers, drainStatusNews };
+export { STATUSES, addStatus, removeStatus, applyChoiceStatuses, updateStatuses, sleepStatuses, activeStatuses, statusModifiers, describeModifiers, statusDetails, drainStatusNews };
