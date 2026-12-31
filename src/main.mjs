@@ -15,6 +15,7 @@ import { applyNetworkMap } from './map/network-map.mjs';
 import { setPlayMode, wireEvents } from './ui/setup.mjs';
 import { wireAchievements } from './game/achievements.mjs';
 import { wireRecap } from './ui/recap.mjs';
+import { availableChoices } from './game/available-choices.mjs';
 import { wireTooltips } from './ui/tooltip.mjs';
 import { wireLandscape } from './ui/landscape.mjs';
 
@@ -23,6 +24,7 @@ export function initializeApp() {
   window.PasAPas = {
     getGame: () => appState.game,
     performChoice,
+    availableChoices,
     dayNumber,
     mapState: appState.mapState,
     applyNetworkMap,

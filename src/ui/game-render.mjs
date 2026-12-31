@@ -10,7 +10,8 @@ import { activeStatuses, statusDetails, updateStatuses } from '../game/status.mj
 import { injuryLabel, riskPreview } from '../game/incidents.mjs';
 import { findItem, hasGear, campQuality, inventoryStats } from '../game/inventory.mjs';
 import { activateChoice, planWalk } from '../game/walking.mjs';
-import { pauseOptions, PAUSE_ACTIONS } from '../game/pause.mjs';
+import { pauseOptions } from '../game/pause.mjs';
+import { availableChoices } from '../game/available-choices.mjs';
 import { OPTION_COLORS, renderMap, setMapHover, setNetworkOptions } from '../map/network-map.mjs';
 import { hideTooltip } from './tooltip.mjs';
 import { renderProfile } from './inventory.mjs';
@@ -21,7 +22,7 @@ function renderChoices(event) {
   box.innerHTML = '';
   const mapOptions = [];
   event.choices.forEach((choice, index) => {
-    const survivalActions = ['rest', 'drink', 'eat', 'camp', 'fill_water_camp', 'emergency_sleep', 'toilet_urine', 'toilet_stool'];
+    const survivalActions = ['rest', 'drink', 'eat', 'camp', 'fill_water_camp', 'emergency_sleep', 'toilet_urine', 'toilet_stool', 'shop_all', 'shop_water', 'shop_item', 'shop_leave'];
     const disabledByMind = appState.game.mental >= 90 && ['travel', 'night_push'].includes(choice.action);
     const severeMindLock = appState.game.mental >= 96 && !survivalActions.includes(choice.action) && choice.action !== 'shortcut';
     const forcedRouteChoice = appState.game.mental >= 88 && (event.choices || []).some(option => option.forceOnMental);
@@ -110,41 +111,8 @@ function renderEvent() {
   $('#event-title').textContent = event.title;
   $('#event-description').textContent = event.description;
   $('#choice-hint').textContent = event.type === 'arrival' ? 'Valide pour terminer la randonnée' : 'Une décision peut modifier tes réserves';
-  const choices = [...(event.choices || [])];
-  if (event.type !== 'arrival') {
-    const water = findItem('water');
-    if (appState.game.hydration < 76 && water && water.qty >= 250 && !choices.some(choice => choice.action === 'drink')) {
-      choices.push({ label: 'Boire 250 ml d’eau', detail: 'Prendre une boisson depuis la poche latérale.', meta: 'eau · 250 ml', action: 'drink', minutes: 2, effort: 0 });
-    }
-    if (appState.game.satiety < 85 && findItem('food') && !choices.some(choice => choice.action === 'eat')) {
-      const next = findItem('food');
-      choices.push({ label: `Manger : ${next.name.toLowerCase()}`, detail: 'Encas sans préparation.', meta: `${next.kcal} kcal · 5 min`, action: 'eat', minutes: 5, effort: 0 });
-    }
-    const meal = findItem('meal');
-    if (appState.game.satiety < 75 && meal && water && water.qty >= meal.water && !choices.some(choice => choice.action.startsWith('eat_'))) {
-      choices.push({ label: 'Préparer un lyophilisé', detail: 'À réhydrater avant de manger.', meta: `${meal.kcal} kcal · ${meal.water} ml d’eau`, action: 'eat_meal', minutes: 20, effort: 0 });
-      if (hasGear('stove')) choices.push({ label: 'Cuisiner un lyophilisé chaud', detail: 'Le réchaud réchauffe et remonte le moral.', meta: `${meal.kcal} kcal · ${meal.water} ml d’eau`, action: 'eat_hot', minutes: 30, effort: 0 });
-    }
-    if (appState.game.urine > 35 && !choices.some(choice => choice.action === 'toilet_urine')) {
-      choices.push({ label: 'Faire une pause urine', detail: currentNode().exposure === 'sun' ? 'Terrain exposé : trouver un endroit discret.' : 'Vider la vessie pour éviter l’inconfort.', meta: 'pause · 5 à 10 min', action: 'toilet_urine', minutes: currentNode().forest ? 5 : 10, effort: 0 });
-    }
-    if (appState.game.stool > 52 && currentNode().forest && !choices.some(choice => choice.action === 'toilet_stool')) {
-      choices.push({ label: 'Trouver un couvert pour les selles', detail: 'S’éloigner du sentier et utiliser un endroit adapté.', meta: 'pause · 12 min', action: 'toilet_stool', minutes: 12, effort: 0 });
-    }
-    if (appState.game.weather.rain && !appState.game.wearingRain && !choices.some(choice => choice.action === 'wear_rain')) {
-      choices.push({ label: 'Enfiler la veste imperméable', detail: 'Réduire le refroidissement dû à la pluie et au vent.', meta: 'équipement · 5 min', action: 'wear_rain', minutes: 5, effort: 0 });
-    }
-    if (appState.game.cold > 25 && !appState.game.wearingInsulation && !choices.some(choice => choice.action === 'wear_insulation')) {
-      choices.push({ label: 'Enfiler la veste isolante', detail: 'Conserver la chaleur dans le vent et à l’altitude.', meta: 'équipement · 5 min', action: 'wear_insulation', minutes: 5, effort: 0 });
-    }
-    if (appState.game.short < 25 && !choices.some(choice => PAUSE_ACTIONS.includes(choice.action))) {
-      choices.push({ label: 'Faire une pause pour souffler', detail: 'S’arrêter le temps de récupérer l’endurance à court terme.', meta: 'pause', action: 'rest', minutes: 10, effort: 0 });
-    }
-    if (appState.game.global <= 12 && !choices.some(choice => choice.action === 'emergency_sleep')) {
-      choices.push({ label: 'S’arrêter et dormir immédiatement', detail: 'Priorité absolue : éviter de rester sans endurance globale.', meta: 'sommeil d’urgence', action: 'emergency_sleep' });
-    }
-  }
-  renderChoices({ ...event, choices: choices.filter(c => !c.needs || hasGear(c.needs)).map(c => !['camp', 'fill_water_camp'].includes(c.action) ? c : {
+  const choices = availableChoices(event);
+  renderChoices({ ...event, choices: choices.map(c => !['camp', 'fill_water_camp'].includes(c.action) ? c : {
     ...c, ...(hasGear('shelter') ? {} : { label: 'Dormir à la belle étoile ici', detail: 'Sans tente : la pluie et le vent comptent beaucoup.' }),
     meta: `bonne nuit : ${Math.round(campQuality(c.shelter || currentNode().shelter) * 100)} %`
   }) });

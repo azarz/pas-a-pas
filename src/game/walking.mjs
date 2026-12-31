@@ -6,6 +6,7 @@ import { TrailNetwork } from '../network/trail-network.mjs';
 import { appState } from '../core/state.mjs';
 import { performChoice } from './actions.mjs';
 import { makeNetworkJunctionEvent } from './network-events.mjs';
+import { loadShops } from './shops.mjs';
 import { FREE_PREFETCH_M, advanceAlongPlan, plannedPathFromHere } from './network-plan.mjs';
 import { extendNetworkMap } from '../map/network-map.mjs';
 import { renderAll } from '../ui/game-render.mjs';
@@ -97,6 +98,7 @@ function ensureFreeCoverage() {
 
 function onNetworkExtended(net, result) {
   extendNetworkMap(result);
+  loadShops(net);
   const node = TrailNetwork.node(net.currentNodeId);
   if (appState.game.activeEvent?.type === 'junction' && node && appState.game.activeEvent.nodeDegree !== node.edges.length) appState.game.activeEvent = makeNetworkJunctionEvent();
 }

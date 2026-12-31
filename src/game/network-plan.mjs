@@ -86,6 +86,10 @@ const MAP_POINTS = [
   [54, 350], [92, 286], [133, 188], [158, 177], [191, 226], [237, 165], [266, 123], [265, 291], [319, 350]
 ];
 
+/** Part minimale de la distance prévue à avoir marchée pour reprendre le plan plus loin. */
+const MIN_WALKED_SHARE = 0.5;
+const planMeters = (plan, index) => plan.edgeIds.slice(0, index).reduce((sum, id) => sum + TrailNetwork.edge(id).distance, 0);
+
 function advanceAlongPlan(nodeIds, edgeIds, visitedBefore) {
   const net = appState.game.network;
   const plan = net.plan.path;
@@ -98,6 +102,9 @@ function advanceAlongPlan(nodeIds, edgeIds, visitedBefore) {
     if (j < 0) continue;
     // Revenir au point de départ ne termine une boucle que lorsque la ligne d'arrivée est bien le prochain objectif.
     if (j === last && net.targetIndex < net.waypoints.length - 1) continue;
+    // Sauter une partie du plan n'est un raccourci que si l'on a réellement assez marché : sans cela, une rue commune
+    // à l'aller et au retour d'une boucle validait tout le parcours après quelques centaines de mètres.
+    if (j > p + 1 && net.distanceKm * 1000 < MIN_WALKED_SHARE * planMeters(plan, j)) continue;
     net.planProgress = j;
   }
   const reached = [], skipped = [];

@@ -10,6 +10,7 @@ import { currentSeasonName, objectiveLabel } from './context.mjs';
 import { makeNodeEvent } from './demo-events.mjs';
 import { buildInventory } from './inventory.mjs';
 import { buildFreeNetworkGame, buildNetworkGamePlan } from './network-plan.mjs';
+import { loadShops } from './shops.mjs';
 import { generateProceduralRoute } from './route-generation.mjs';
 import { ensureFreeCoverage } from './walking.mjs';
 import { resetNetworkMap } from '../map/network-map.mjs';
@@ -72,6 +73,7 @@ function startGame(options = {}) {
   addJournal('07:00', `Départ de ${startName}`, `Sac ${PACKS[pack].name.toLowerCase()} préparé. Saison : ${currentSeasonName().toLowerCase()}. Objectif : ${objectiveLabel()}. Graine ${appState.game.seedLabel}.${net?.free ? ' Jeu libre : aucune durée ni destination imposées, tu décides à chaque carrefour et tu peux mettre fin à la randonnée quand tu veux.' : net ? ` Itinéraire retenu : ${net.plan.title.toLowerCase()}, ${fmt(net.plannedKm)} km, +${fmt(net.plan.stats.up, 0)} m. Point de départ raccordé au réseau à ${Math.round(net.waypoints[0].snapDistance)} m. Ce tracé n’est qu’un fil conducteur : à chaque carrefour, tu peux choisir une autre branche.` : ` Profil : ${appState.game.procedural.mood}.`}`);
   appState.game.activeEvent = makeNodeEvent();
   renderAll();
+  if (appState.game.network) appState.game.network.shopsLoading = loadShops(appState.game.network);
   ensureFreeCoverage();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

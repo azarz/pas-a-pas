@@ -1,7 +1,7 @@
 /** Pauses à durée choisie, en fonction de l'endurance court terme à récupérer. */
 const SHORT_MAX = 35;
-/** Récupération court terme en pause : points par minute assise (0 → 100 % en 35 min environ). */
-const SHORT_PER_MINUTE = 1;
+/** Récupération court terme en pause : points par minute assise (0 → 100 % en 10 min). */
+const SHORT_PER_MINUTE = 3.5;
 /** Part déjà apportée par advanceTime au repos (6 points par heure). */
 const BASE_PER_MINUTE = 0.1;
 const PAUSE_ACTIONS = ['rest', 'rest_sheltered'];

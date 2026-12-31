@@ -19,6 +19,8 @@ import { applyMishap, rollMishap } from './incidents.mjs';
 import { consumeFood, consumeWater, fillWater, findItem, hasGear, campQuality } from './inventory.mjs';
 import { advanceAlongPlan, networkFinished } from './network-plan.mjs';
 import { addJournal } from './session.mjs';
+import { buy, makeShopEvent, shopEventFor } from './shops.mjs';
+import { GAME_CONTENT } from './content.mjs';
 import { applyChoiceStatuses, drainStatusNews, updateStatuses } from './status.mjs';
 import { advanceTime, sleepNight } from './time.mjs';
 import { applyWalk, captureVitals, ensureFreeCoverage, planWalk, walkSpeedOf } from './walking.mjs';
@@ -33,6 +35,7 @@ function performChoice(choice) {
   if (mishap === 'gameover') return;
   const beforeVitals = captureVitals();
   const beforeNode = appState.game.nodeIndex;
+  const walkedBefore = appState.game.network?.visitedEdgeIds?.length || 0;
   const eventBeingResolved = appState.game.activeEvent?.type || 'junction';
   appState.game.hourEventQueued = false;
   appState.game.queuedHourlyEvent = null;
@@ -103,6 +106,19 @@ function performChoice(choice) {
       appState.game.branchHistory.push({ from: from.id, to: to.id, route: choice.label, km, minutes, source: 'BD TOPO V3' });
       ensureFreeCoverage();
       break;
+    }
+    case 'shop_all':
+    case 'shop_water':
+    case 'shop_item': {
+      const name = appState.game.activeEvent.shopName;
+      buy(choice); advanceTime(choice.minutes, 0, 'rest', { suppressHourly: true });
+      feedback = choice.action === 'shop_item' ? `${GAME_CONTENT.foods[choice.itemId].name} dans le sac.` : choice.action === 'shop_water' ? 'Gourdes pleines.' : 'Gourdes pleines et provisions refaites.';
+      journalText = `Supérette : ${feedback}`;
+      appState.game.activeEvent = makeShopEvent(name, true); break;
+    }
+    case 'shop_leave': {
+      feedback = 'Tu reprends la route.'; journalText = 'Départ de la supérette.';
+      appState.game.activeEvent = makeNodeEvent(); break;
     }
     case 'finish_free': {
       endGame('free');
@@ -379,6 +395,11 @@ function performChoice(choice) {
     } else if (!preserveEvent && (choice.action === 'travel' || choice.action === 'shortcut' || keepNodeEvent)) {
       appState.game.activeEvent = makeNodeEvent();
     }
+  }
+  // Le passage dans un village s'impose sur tout autre événement, sauf l'arrivée.
+  if (appState.game.network?.enabled && appState.game.activeEvent?.type !== 'arrival') {
+    const shop = shopEventFor(appState.game.network.visitedEdgeIds.slice(walkedBefore));
+    if (shop) appState.game.activeEvent = shop;
   }
   if (appState.game.activeEvent?.type === 'arrival') appState.game.pendingNode = false;
   if (!appState.game.activeEvent) appState.game.activeEvent = makeNodeEvent();
