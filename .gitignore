@@ -3,3 +3,6 @@ node_modules/
 __pycache__/
 *.pyc
 /tmp-shots/
+
+.stats-cache/
+stats/

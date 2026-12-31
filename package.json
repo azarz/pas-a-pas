@@ -13,7 +13,8 @@
     "build:watch": "webpack --config webpack.config.cjs --mode development --watch",
     "test": "npm run build && npm run test:core",
     "test:core": "node tests/network.test.cjs && node tests/events.test.cjs && node tests/content-data.cjs && node tests/modules.test.cjs && node tests/loops.cjs && node tests/status-effects.cjs && node tests/achievements.cjs",
-    "test:dom": "npm run build && node tests/integration.cjs && node tests/context-events.cjs && node tests/dense-network.cjs && node tests/mishaps.cjs && node tests/free-play.cjs && node tests/plan-following.cjs && node tests/walk-choices.cjs && node tests/bridges.cjs && node tests/food.cjs"
+    "test:dom": "npm run build && node tests/integration.cjs && node tests/context-events.cjs && node tests/dense-network.cjs && node tests/mishaps.cjs && node tests/free-play.cjs && node tests/plan-following.cjs && node tests/walk-choices.cjs && node tests/bridges.cjs && node tests/food.cjs",
+    "stats": "npm run build && node tools/stats.cjs"
   },
   "devDependencies": {
     "css-loader": "^7.1.2",
